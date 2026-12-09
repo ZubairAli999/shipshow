@@ -5,3 +5,4 @@ export * from './color.js';
 export * from './theme.js';
 export * from './timeline.js';
 export * from './validate.js';
+export * from './voice.js';

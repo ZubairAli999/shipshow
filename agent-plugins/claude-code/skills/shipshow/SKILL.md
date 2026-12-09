@@ -63,8 +63,11 @@ Show a short summary and wait for a yes:
 PillPal: cross-platform app (Flutter) · launch · health · customers
 Scene: S2 phones · 4 screenshots (captured from your app) · 3 features · CTA "Try it free"
 Outputs: 4:5 post, 2 reels (walkthrough + teaser), image, captions
+Voiceover: no (say yes for a spoken walkthrough reel)
 Render? (yes / change something)
 ```
+
+`Voiceover` is "no" unless the user asked for a voice. If they say yes, see **Voiceover** below.
 
 ### 5. Write the storyboard, validate, render
 Build the storyboard object (format below). Call `validate_storyboard`; fix every error and call it again until `ok` is true. Mention any warnings that matter (fallback used, colours adjusted).
@@ -73,6 +76,13 @@ Then call `render` with the same object. It takes about 1–3 minutes. If it ans
 - tell the user exactly what will be downloaded, how big it is and where it goes (from the answer),
 - ask for permission,
 - only after a yes, call `setup` with `confirm: true`, then `render` again.
+
+### Voiceover (optional)
+A voice that reads the walkthrough reel, made on this computer (Kokoro, 4 English voices from `list_scenes` → `voiceover.voices`). Only the walkthrough gets it; the post (autoplays muted) and the teaser keep music only. Music is turned down under the voice.
+- It needs a one-time extra download. Call `setup` with `voice: true` (without `confirm`) to get its size, tell the user, and only after a yes call `setup` with `confirm: true, voice: true`. Without it, render still works but the reel has no voice (the result warns).
+- Write **one short line per beat** in plain spoken English: `hook`, `reveal`, `features` (one per feature, with its `feature` index), `tech` (only with a tech stack), `cta`. ≤ 120 characters each; short is better (about 15 characters per second; the reel grows to fit, max 45 s).
+- Only sourced facts, like any other text: each line needs `sources["voiceover.lines[i]"]` (or its path in `userProvided` if the user wrote it). No claims the project doesn't make.
+- Pick a voice that fits the audience; `af_heart` is the default.
 
 ### 6. Captions
 Write `captions.md` and save it with `save_captions` (`outputDir` from the render result). One section per platform, all following the purpose and audience labels:
@@ -90,7 +100,7 @@ The first line of each must work alone (the rest hides behind "…more"). Only r
 Audience tone: recruiters → professional, skills and impact · customers → friendly, simple, benefits · developers → technical, install command, how it works · investors → bold, concise, problem and vision · public → fun and short.
 
 ### 7. Hand over
-List the files with their full paths (the output folder and each file). Say which fallbacks were used, if any. Remind the user to watch the videos before posting and that they post them themselves.
+List the files with their full paths (the output folder and each file). Say which fallbacks were used, if any. With a voiceover, mention `reel-1-walkthrough.srt`: subtitles to upload with the reel where the platform allows it. Remind the user to watch the videos before posting and that they post them themselves.
 
 ### 8. Edit loop
 The user can ask for changes in plain words. Change the storyboard and call `render` again; each render goes to a new folder (`-v2`, `-v3`…), so earlier results are kept. Then save captions again if the texts changed.
@@ -101,6 +111,7 @@ The user can ask for changes in plain words. Change the storyboard and call `ren
 | "shorter" | fewer features, or `outputs.reels: 1` |
 | "use the phone scene" | `scene` + `userProvided: ["scene"]` |
 | "no music" | `style.music: false` |
+| "add a voice" / "no voice" | add or remove `voiceover` (first time: the voice download, see Voiceover) |
 | "square post" | `outputs.post: "1:1"` |
 | "more professional" | `labels.audience` and caption tone |
 | "change the title to X" | `project.name` + `userProvided: ["project.name"]` |
@@ -133,18 +144,27 @@ Text the user writes themselves needs no file source: add its field path to `use
   },
   "cta": { "text": "Try it free", "url": "https://pillpal.app" },
   "style": { "primary": "#0FA3A3", "accent": "#7BD389", "mood": "calm", "music": true },  // all optional
+  "voiceover": {                                              // optional, only if the user said yes
+    "voice": "af_heart",                                      // af_heart | am_michael | bf_emma | bm_george
+    "lines": [
+      { "beat": "hook", "text": "Forgot your meds again?" },
+      { "beat": "features", "feature": 0, "text": "PillPal reminds you of every dose." }
+    ]
+  },
   "outputs": { "post": "4:5", "reels": 2, "image": true },
   "sources": {
     "project.name": "pubspec.yaml#name",
     "project.pitch": "README.md#L3",
     "project.links.primary": "README.md#L5",
     "content.features[0]": "README.md#L12",
-    "content.techStack": "pubspec.yaml"
+    "content.techStack": "pubspec.yaml",
+    "voiceover.lines[0]": "README.md#L3",
+    "voiceover.lines[1]": "README.md#L12"
   },
   "userProvided": []
 }
 ```
 
-**Sources** are needed for: `project.name`, `project.pitch`, `project.hook`, each screenshot caption `project.screenshots[i].caption`, `project.links.primary`/`repo`, each `content.features[i]`, `content.techStack`, `content.code`, `content.flow`, each `content.numbers[i]`, `content.chat`, `cta.text` (unless it's one of the purpose's preset CTAs from `list_scenes`) and `cta.url` (unless it's one of the links). A source is a file path relative to root, optionally with `#L12` or `#key` (`README.md#L12`, `package.json#description`), It must point to a file, not a folder. Other sources: `image` (read from the input image; only when `input.kind` is `image` or `both`), or `git:<fact>` with fact one of `remote`, `branch`, `tag`, `tags`, `firstCommit`, `lastCommit`, `commitCount` (only when `scan_project` returned git facts). Text the user wrote or chose has no source: put its field path in `userProvided` instead (`"user"` as a source is rejected).
+**Sources** are needed for: `project.name`, `project.pitch`, `project.hook`, each screenshot caption `project.screenshots[i].caption`, `project.links.primary`/`repo`, each `content.features[i]`, `content.techStack`, `content.code`, `content.flow`, each `content.numbers[i]`, `content.chat`, each `voiceover.lines[i]`, `cta.text` (unless it's one of the purpose's preset CTAs from `list_scenes`) and `cta.url` (unless it's one of the links). A source is a file path relative to root, optionally with `#L12` or `#key` (`README.md#L12`, `package.json#description`), It must point to a file, not a folder. Other sources: `image` (read from the input image; only when `input.kind` is `image` or `both`), or `git:<fact>` with fact one of `remote`, `branch`, `tag`, `tags`, `firstCommit`, `lastCommit`, `commitCount` (only when `scan_project` returned git facts). Text the user wrote or chose has no source: put its field path in `userProvided` instead (`"user"` as a source is rejected).
 
 Short rewording is fine (a README sentence shortened to fit 40 chars) as long as the meaning stays the same and the source points to it. Never add facts the source doesn't say.

@@ -14,7 +14,10 @@
       "release-assets.githubusercontent.com",
       "objects.githubusercontent.com",
       "googlechromelabs.github.io",
-      "storage.googleapis.com"
+      "storage.googleapis.com",
+      "cdn.jsdelivr.net",
+      "huggingface.co",
+      "us.aws.cdn.hf.co"
     ]
   }
 }

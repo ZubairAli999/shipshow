@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { AUDIENCES, INDUSTRIES, MOODS, PURPOSES, SCENE_CODES, TYPE_IDS } from './labels.js';
 import { ICON_NAMES } from './scenes.js';
+import { voiceoverSchema } from './voice.js';
 
 export const STORYBOARD_VERSION = 1;
 export const SUPPORTED_VERSIONS = [1] as const;
@@ -68,6 +69,8 @@ export const storyboardSchema = z.strictObject({
     mood: z.enum(MOODS).optional(),
     music: z.boolean().default(true),
   }).default({ music: true }),
+  /** Optional spoken lines for the walkthrough reel; each line is a fact with a source. */
+  voiceover: voiceoverSchema.optional(),
   outputs: z.strictObject({
     post: z.enum(['4:5', '1:1']).default('4:5'),
     reels: z.union([z.literal(1), z.literal(2)]).default(2),

@@ -15,6 +15,8 @@ export interface Payload {
   /** URLs served by the local renderer server, in ctx.shots order. */
   shots: string[];
   logo?: string;
+  /** Walkthrough with voiceover: the spoken length of each line (decides the beat lengths). */
+  voice?: number[];
 }
 
 export interface LoadResult { notes: string[]; duration: number; width: number; height: number; gpu: string }
@@ -43,7 +45,7 @@ function gpuName(stage: Stage): string {
 async function load(p: Payload): Promise<LoadResult> {
   await loadFonts();
   const sb = p.storyboard;
-  const plan = planComposition(sb, p.composition);
+  const plan = planComposition(sb, p.composition, p.voice);
   const theme = resolveTheme(sb);
   const { width: W, height: H } = plan.framing;
   document.documentElement.style.width = document.body.style.width = `${W}px`;
