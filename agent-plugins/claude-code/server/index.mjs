@@ -3276,8 +3276,8 @@ var require_utils = __commonJS({
       }
       return ind;
     }
-    function removeDotSegments(path25) {
-      let input3 = path25;
+    function removeDotSegments(path27) {
+      let input3 = path27;
       const output3 = [];
       let nextSlash = -1;
       let len = 0;
@@ -3351,11 +3351,11 @@ var require_utils = __commonJS({
       }
       return output3.join("");
     }
-    function removeDotSegmentsRelative(path25) {
-      if (path25 === "" || path25[0] === "/") {
-        return removeDotSegments(path25);
+    function removeDotSegmentsRelative(path27) {
+      if (path27 === "" || path27[0] === "/") {
+        return removeDotSegments(path27);
       }
-      const segments = path25.split("/");
+      const segments = path27.split("/");
       const last2 = segments.length - 1;
       const output3 = [];
       let trailingDirectory = false;
@@ -3718,8 +3718,8 @@ var require_schemes = __commonJS({
       }
       if (wsComponent.resourceName) {
         const queryIndex = wsComponent.resourceName.indexOf("?");
-        const path25 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
-        wsComponent.path = path25 && path25 !== "/" ? path25 : void 0;
+        const path27 = queryIndex === -1 ? wsComponent.resourceName : wsComponent.resourceName.slice(0, queryIndex);
+        wsComponent.path = path27 && path27 !== "/" ? path27 : void 0;
         wsComponent.query = queryIndex === -1 ? void 0 : wsComponent.resourceName.slice(queryIndex + 1);
         wsComponent.resourceName = void 0;
       }
@@ -7027,10 +7027,10 @@ var require_formats = __commonJS({
     function isLeapYear(year) {
       return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
     }
-    var DATE = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
+    var DATE2 = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
     var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     function date5(str) {
-      const matches = DATE.exec(str);
+      const matches = DATE2.exec(str);
       if (!matches)
         return false;
       const year = +matches[1];
@@ -7256,12 +7256,12 @@ var require_dist = __commonJS({
         throw new Error(`Unknown format "${name}"`);
       return f;
     };
-    function addFormats(ajv, list, fs19, exportName) {
+    function addFormats(ajv, list, fs20, exportName) {
       var _a11;
       var _b2;
       (_a11 = (_b2 = ajv.opts.code).formats) !== null && _a11 !== void 0 ? _a11 : _b2.formats = (0, codegen_1._)`require("ajv-formats/dist/formats").${exportName}`;
       for (const f of list)
-        ajv.addFormat(f, fs19[f]);
+        ajv.addFormat(f, fs20[f]);
     }
     module.exports = exports = formatsPlugin;
     Object.defineProperty(exports, "__esModule", { value: true });
@@ -11091,12 +11091,12 @@ function evaluationString(fun, ...args) {
   }
   return `(${fun})(${args.map(serializeArgument).join(",")})`;
 }
-async function getReadableAsTypedArray(readable, path25, logger) {
+async function getReadableAsTypedArray(readable, path27, logger) {
   const buffers = [];
   const reader = readable.getReader();
   try {
-    if (path25) {
-      const fileHandle = await environment.value.openFileForWriting(path25);
+    if (path27) {
+      const fileHandle = await environment.value.openFileForWriting(path27);
       try {
         while (true) {
           const { done, value } = await reader.read();
@@ -15787,14 +15787,14 @@ var init_Extension = __esm({
       /**
        * @internal
        */
-      constructor(id, version2, name, path25, enabled) {
+      constructor(id, version2, name, path27, enabled) {
         if (!id) {
           throw new Error("Extension ID is required");
         }
         this.#id = id;
         this.#version = version2;
         this.#name = name;
-        this.#path = path25;
+        this.#path = path27;
         this.#enabled = enabled;
       }
       /**
@@ -16420,13 +16420,13 @@ var init_Frame = __esm({
          */
         async addScriptTag(options) {
           let { content = "", type } = options;
-          const { path: path25 } = options;
-          if (+!!options.url + +!!path25 + +!!content !== 1) {
+          const { path: path27 } = options;
+          if (+!!options.url + +!!path27 + +!!content !== 1) {
             throw new Error("Exactly one of `url`, `path`, or `content` must be specified.");
           }
-          if (path25) {
-            content = await environment.value.readFile(path25, "utf8");
-            content += `//# sourceURL=${path25.replace(/\n/g, "")}`;
+          if (path27) {
+            content = await environment.value.readFile(path27, "utf8");
+            content += `//# sourceURL=${path27.replace(/\n/g, "")}`;
           }
           type = type ?? "text/javascript";
           return await this.mainRealm().transferHandle(await this.isolatedRealm().evaluateHandle(async ({ url: url2, id, type: type2, content: content2 }) => {
@@ -16458,13 +16458,13 @@ var init_Frame = __esm({
          */
         async addStyleTag(options) {
           let { content = "" } = options;
-          const { path: path25 } = options;
-          if (+!!options.url + +!!path25 + +!!content !== 1) {
+          const { path: path27 } = options;
+          if (+!!options.url + +!!path27 + +!!content !== 1) {
             throw new Error("Exactly one of `url`, `path`, or `content` must be specified.");
           }
-          if (path25) {
-            content = await environment.value.readFile(path25, "utf8");
-            content += "/*# sourceURL=" + path25.replace(/\n/g, "") + "*/";
+          if (path27) {
+            content = await environment.value.readFile(path27, "utf8");
+            content += "/*# sourceURL=" + path27.replace(/\n/g, "") + "*/";
             options = { ...options, content };
           }
           return await this.mainRealm().transferHandle(await this.isolatedRealm().evaluateHandle(async ({ url: url2, content: content2 }) => {
@@ -18218,11 +18218,11 @@ var init_Page = __esm({
       /**
        * @internal
        */
-      async _maybeWriteTypedArrayToFile(path25, typedArray) {
-        if (!path25) {
+      async _maybeWriteTypedArrayToFile(path27, typedArray) {
+        if (!path27) {
           return;
         }
-        await environment.value.writeFile(path25, typedArray);
+        await environment.value.writeFile(path27, typedArray);
       }
       /**
        * Captures a screencast of this {@link Page | page}. Works in Chrome 153+.
@@ -22466,13 +22466,13 @@ var init_ElementHandle2 = __esm({
             return element.multiple;
           });
           assert2(files.length <= 1 || isMultiple, "Multiple file uploads only work with <input type=file multiple>");
-          const path25 = environment.value.path;
-          if (path25) {
+          const path27 = environment.value.path;
+          if (path27) {
             files = files.map((filePath) => {
-              if (path25.win32.isAbsolute(filePath) || path25.posix.isAbsolute(filePath)) {
+              if (path27.win32.isAbsolute(filePath) || path27.posix.isAbsolute(filePath)) {
                 return filePath;
               } else {
-                return path25.resolve(filePath);
+                return path27.resolve(filePath);
               }
             });
           }
@@ -27446,7 +27446,7 @@ var init_Tracing = __esm({
           "disabled-by-default-devtools.timeline.stack",
           "disabled-by-default-v8.cpu_profiler"
         ];
-        const { path: path25, screenshots = false, categories = defaultCategories, bufferSize } = options;
+        const { path: path27, screenshots = false, categories = defaultCategories, bufferSize } = options;
         const effectiveCategories = screenshots ? [...categories, "disabled-by-default-devtools.screenshot"] : categories;
         const excludedCategories = effectiveCategories.filter((cat) => {
           return cat.startsWith("-");
@@ -27456,7 +27456,7 @@ var init_Tracing = __esm({
         const includedCategories = effectiveCategories.filter((cat) => {
           return !cat.startsWith("-");
         });
-        this.#path = path25;
+        this.#path = path27;
         this.#recording = true;
         try {
           await this.#client.send("Tracing.start", {
@@ -28915,9 +28915,9 @@ var init_Page2 = __esm({
         }
       }
       async pdf(options = {}) {
-        const { path: path25 = void 0 } = options;
+        const { path: path27 = void 0 } = options;
         const readable = await this.createPDFStream(options);
-        const typedArray = await getReadableAsTypedArray(readable, path25, this.logger);
+        const typedArray = await getReadableAsTypedArray(readable, path27, this.logger);
         assert2(typedArray, "Could not create typed array");
         return typedArray;
       }
@@ -29200,8 +29200,8 @@ var init_Extension2 = __esm({
       /*
        * @internal
        */
-      constructor(id, version2, name, path25, enabled, browser, logger) {
-        super(id, version2, name, path25, enabled);
+      constructor(id, version2, name, path27, enabled, browser, logger) {
+        super(id, version2, name, path27, enabled);
         this.#browser = browser;
         this.#logger = logger;
       }
@@ -30465,10 +30465,10 @@ var init_Browser2 = __esm({
         });
         return response.targetId;
       }
-      async installExtension(path25, options) {
+      async installExtension(path27, options) {
         const existingTargetIds = new Set(this._targetManager().getDiscoveredTargetInfos().keys());
         const { id } = await this.#connection.send("Extensions.loadUnpacked", {
-          path: path25,
+          path: path27,
           enableInIncognito: options?.enabledInIncognito ?? false
         });
         this.#extensionsGeneration++;
@@ -36375,16 +36375,16 @@ var init_InputProcessor = __esm({
           }
           const { handle } = result2.result;
           assert3(handle !== void 0);
-          const { path: path25 } = await hiddenSandboxRealm.cdpClient.sendCommand("DOM.getFileInfo", {
+          const { path: path27 } = await hiddenSandboxRealm.cdpClient.sendCommand("DOM.getFileInfo", {
             objectId: handle
           });
-          paths.push(path25);
+          paths.push(path27);
           void hiddenSandboxRealm.disown(handle).catch(void 0);
         }
         paths.sort();
         const sortedFiles = [...params.files].sort();
-        if (paths.length !== params.files.length || sortedFiles.some((path25, index) => {
-          return paths[index] !== path25;
+        if (paths.length !== params.files.length || sortedFiles.some((path27, index) => {
+          return paths[index] !== path27;
         })) {
           const { objectId } = await hiddenSandboxRealm.deserializeForCdp(params.element);
           assert3(objectId !== void 0);
@@ -47730,13 +47730,13 @@ var init_ElementHandle3 = __esm({
           }
         }
         async uploadFile(...files) {
-          const path25 = environment.value.path;
-          if (path25) {
+          const path27 = environment.value.path;
+          if (path27) {
             files = files.map((file2) => {
-              if (path25.win32.isAbsolute(file2) || path25.posix.isAbsolute(file2)) {
+              if (path27.win32.isAbsolute(file2) || path27.posix.isAbsolute(file2)) {
                 return file2;
               } else {
-                return path25.resolve(file2);
+                return path27.resolve(file2);
               }
             });
           }
@@ -50993,7 +50993,7 @@ var init_Page3 = __esm({
           return this.#viewport ? { ...this.#viewport } : null;
         }
         async pdf(options = {}) {
-          const { timeout: ms = this._timeoutSettings.timeout(), path: path25 = void 0 } = options;
+          const { timeout: ms = this._timeoutSettings.timeout(), path: path27 = void 0 } = options;
           const { printBackground: background, margin, landscape, width, height, pageRanges: ranges, scale, preferCSSPageSize, waitForFonts } = parsePDFOptions(options, "cm");
           const pageRanges = ranges ? ranges.split(",").map((range) => {
             return range.trim();
@@ -51016,7 +51016,7 @@ var init_Page3 = __esm({
             shrinkToFit: !preferCSSPageSize
           })).pipe(raceWith(timeout(ms))));
           const typedArray = stringToTypedArray(data, true);
-          await this._maybeWriteTypedArrayToFile(path25, typedArray);
+          await this._maybeWriteTypedArrayToFile(path27, typedArray);
           return typedArray;
         }
         async createPDFStream(options) {
@@ -52195,9 +52195,9 @@ var init_Browser3 = __esm({
               return;
           }
         }
-        async installExtension(path25) {
+        async installExtension(path27) {
           const { result: { extension: extension2 } } = await this.session.send("webExtension.install", {
-            extensionData: { type: "path", path: path25 }
+            extensionData: { type: "path", path: path27 }
           });
           return extension2;
         }
@@ -52442,8 +52442,8 @@ var init_Extension3 = __esm({
     init_Extension();
     init_Errors();
     BidiExtension = class extends Extension {
-      constructor(id, path25) {
-        super(id, "", "", path25, true);
+      constructor(id, path27) {
+        super(id, "", "", path27, true);
       }
       workers() {
         throw new UnsupportedOperation();
@@ -52804,9 +52804,9 @@ var init_Browser4 = __esm({
         newPage(options) {
           return this.defaultBrowserContext().newPage(options);
         }
-        async installExtension(path25) {
-          const id = await this.#browserCore.installExtension(path25);
-          return new BidiExtension(id, path25);
+        async installExtension(path27) {
+          const id = await this.#browserCore.installExtension(path27);
+          return new BidiExtension(id, path27);
         }
         async uninstallExtension(extensionOrId) {
           const id = typeof extensionOrId === "string" ? extensionOrId : extensionOrId.id;
@@ -55290,7 +55290,7 @@ var require_websocket = __commonJS({
     var net = __require("net");
     var querystring = __require("querystring");
     var tls = __require("tls");
-    var { randomBytes, createHash: createHash3 } = __require("crypto");
+    var { randomBytes, createHash: createHash4 } = __require("crypto");
     var { Duplex, Readable: Readable2 } = __require("stream");
     var { URL: URL3 } = __require("url");
     var PerMessageDeflate2 = require_permessage_deflate();
@@ -55987,7 +55987,7 @@ var require_websocket = __commonJS({
           abortHandshake(websocket, socket, "Invalid Upgrade header");
           return;
         }
-        const digest = createHash3("sha1").update(key + GUID).digest("base64");
+        const digest = createHash4("sha1").update(key + GUID).digest("base64");
         if (res.headers["sec-websocket-accept"] !== digest) {
           abortHandshake(websocket, socket, "Invalid Sec-WebSocket-Accept header");
           return;
@@ -56372,7 +56372,7 @@ var require_websocket_server = __commonJS({
     var EventEmitter4 = __require("events");
     var http3 = __require("http");
     var { Duplex } = __require("stream");
-    var { createHash: createHash3 } = __require("crypto");
+    var { createHash: createHash4 } = __require("crypto");
     var extension2 = require_extension();
     var PerMessageDeflate2 = require_permessage_deflate();
     var subprotocol2 = require_subprotocol();
@@ -56682,7 +56682,7 @@ var require_websocket_server = __commonJS({
           );
         }
         if (this._state > RUNNING) return abortHandshake(socket, 503);
-        const digest = createHash3("sha1").update(key + GUID).digest("base64");
+        const digest = createHash4("sha1").update(key + GUID).digest("base64");
         const headers = [
           "HTTP/1.1 101 Switching Protocols",
           "Upgrade: websocket",
@@ -57338,8 +57338,8 @@ function getWslLocation(channel2) {
     }
   }
   const windowsPath = getChromeWindowsLocation(channel2, wslPrefixes);
-  return windowsPath.map((path25) => {
-    return execSync(`wslpath "${path25}"`).toString().trim();
+  return windowsPath.map((path27) => {
+    return execSync(`wslpath "${path27}"`).toString().trim();
   });
 }
 function getChromeLinuxOrWslLocation(channel2) {
@@ -58501,19 +58501,19 @@ function computeSystemExecutablePath(options, validatePath = true) {
     throw new Error(`Cannot download a binary for the provided platform: ${os4.platform()} (${os4.arch()})`);
   }
   const paths = resolveSystemExecutablePaths2(options.browser, options.platform, options.channel);
-  for (const path25 of paths) {
+  for (const path27 of paths) {
     try {
-      accessSync(path25);
-      return path25;
+      accessSync(path27);
+      return path27;
     } catch {
     }
   }
   if (!validatePath) {
     return paths[0];
   }
-  throw new Error(`Could not find Google Chrome executable for channel '${options.channel}' at:${paths.map((path25) => {
+  throw new Error(`Could not find Google Chrome executable for channel '${options.channel}' at:${paths.map((path27) => {
     return `
- - ${path25}`;
+ - ${path27}`;
   })}.`);
 }
 function launch(opts) {
@@ -59135,12 +59135,12 @@ function generatePax(header) {
     paxBody
   };
 }
-function findUstarSplit(path25) {
-  if (!isUtf8TooLong(path25, 100) || isUtf8TooLong(path25, USTAR_SPLIT_MAX_SIZE)) return null;
-  for (let i = path25.length - 1; i > 0; i--) {
-    if (path25[i] !== "/") continue;
-    const prefix = path25.slice(0, i);
-    const name = path25.slice(i + 1);
+function findUstarSplit(path27) {
+  if (!isUtf8TooLong(path27, 100) || isUtf8TooLong(path27, USTAR_SPLIT_MAX_SIZE)) return null;
+  for (let i = path27.length - 1; i > 0; i--) {
+    if (path27[i] !== "/") continue;
+    const prefix = path27.slice(0, i);
+    const name = path27.slice(i + 1);
     if (!isUtf8TooLong(prefix, 155) && !isUtf8TooLong(name, 100)) return {
       prefix,
       name
@@ -59554,9 +59554,9 @@ function validateBounds(targetPath, destDir, errorMessage) {
   if (target !== dest && !target.startsWith(dest + path11.sep)) throw new Error(errorMessage);
 }
 function normalizeName(name) {
-  const path25 = name.replace(/\\/g, "/");
-  if (path25.split("/").includes("..") || /^[a-zA-Z]:\.\./.test(path25)) throw new Error(`${name} points outside extraction directory`);
-  let relative3 = path25;
+  const path27 = name.replace(/\\/g, "/");
+  if (path27.split("/").includes("..") || /^[a-zA-Z]:\.\./.test(path27)) throw new Error(`${name} points outside extraction directory`);
+  let relative3 = path27;
   if (/^[a-zA-Z]:/.test(relative3)) relative3 = relative3.replace(/^[a-zA-Z]:[/\\]?/, "");
   else if (relative3.startsWith("/")) relative3 = relative3.replace(/^\/+/, "");
   if (process.platform === "win32") return relative3.replace(/[<>:"|?*]/g, (char) => win32Reserved[char]);
@@ -59928,7 +59928,7 @@ function packTar(sources, options = {}) {
   })().catch(onError);
   return stream;
 }
-function createFileSink(path25, { mode = 438, mtime } = {}, onError) {
+function createFileSink(path27, { mode = 438, mtime } = {}, onError) {
   let state = STATE_OPENING;
   let flushing = false;
   let fd = null;
@@ -60112,13 +60112,13 @@ function createFileSink(path25, { mode = 438, mtime } = {}, onError) {
     }
     finish();
   };
-  fs7.open(path25, CREATE_FLAGS, mode, (err, openFd) => {
+  fs7.open(path27, CREATE_FLAGS, mode, (err, openFd) => {
     if (err?.code !== "EEXIST") return onOpen(err, openFd);
     if (state !== STATE_OPENING) return;
-    fs7.rm(path25, { force: true }, (rmErr) => {
+    fs7.rm(path27, { force: true }, (rmErr) => {
       if (rmErr) return fail(rmErr);
       if (state !== STATE_OPENING) return;
-      fs7.open(path25, CREATE_FLAGS, mode, onOpen);
+      fs7.open(path27, CREATE_FLAGS, mode, onOpen);
     });
   });
   return {
@@ -63284,11 +63284,11 @@ var init_lib2 = __esm({
       format,
       normalize,
       resolve: resolve4,
-      require: (path25) => {
+      require: (path27) => {
         if (typeof require2 !== "undefined") {
-          return require2(path25);
-        } else if (path25.match(/\.json$/)) {
-          return JSON.parse(readFileSync2(path25, "utf8"));
+          return require2(path27);
+        } else if (path27.match(/\.json$/)) {
+          return JSON.parse(readFileSync2(path27, "utf8"));
         } else {
           throw Error("only .json config files are supported in ESM");
         }
@@ -64595,20 +64595,20 @@ function usage(yargs, shim3) {
     epilogs.push(msg);
   };
   let wrapSet = false;
-  let wrap;
+  let wrap2;
   self2.wrap = (cols) => {
     wrapSet = true;
-    wrap = cols;
+    wrap2 = cols;
   };
   self2.getWrap = () => {
     if (shim3.getEnv("YARGS_DISABLE_WRAP")) {
       return null;
     }
     if (!wrapSet) {
-      wrap = windowWidth();
+      wrap2 = windowWidth();
       wrapSet = true;
     }
-    return wrap;
+    return wrap2;
   };
   const deferY18nLookupPrefix = "__yargsString__:";
   self2.deferY18nLookup = (str) => deferY18nLookupPrefix + str;
@@ -68327,8 +68327,8 @@ function getErrorMap() {
 
 // node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
-  const { data, path: path25, errorMaps, issueData } = params;
-  const fullPath = [...path25, ...issueData.path || []];
+  const { data, path: path27, errorMaps, issueData } = params;
+  const fullPath = [...path27, ...issueData.path || []];
   const fullIssue = {
     ...issueData,
     path: fullPath
@@ -68443,11 +68443,11 @@ var errorUtil;
 
 // node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
-  constructor(parent, value, path25, key) {
+  constructor(parent, value, path27, key) {
     this._cachedPath = [];
     this.parent = parent;
     this.data = value;
-    this._path = path25;
+    this._path = path27;
     this._key = key;
   }
   get path() {
@@ -72365,7 +72365,7 @@ function putProp(target, key, value) {
   else
     target[key] = value;
 }
-function mirrorShape(target, source2, keys, wrap) {
+function mirrorShape(target, source2, keys, wrap2) {
   const raw = sourceShape(source2);
   for (const key of keys) {
     const desc = Object.getOwnPropertyDescriptor(raw, key);
@@ -72374,10 +72374,10 @@ function mirrorShape(target, source2, keys, wrap) {
     if (desc.get) {
       deferProp(target, key, () => {
         const value = source2._zod.def.shape[key];
-        return wrap ? wrap(value, key) : value;
+        return wrap2 ? wrap2(value, key) : value;
       });
     } else
-      putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
+      putProp(target, key, wrap2 ? wrap2(desc.value, key) : desc.value);
   }
 }
 function mirrorProps(target, source2) {
@@ -72402,10 +72402,10 @@ function mergeDefs(...defs) {
 function cloneDef(schema) {
   return mergeDefs(schema._zod.def);
 }
-function getElementAtPath(obj, path25) {
-  if (!path25)
+function getElementAtPath(obj, path27) {
+  if (!path27)
     return obj;
-  return path25.reduce((acc, key) => acc?.[key], obj);
+  return path27.reduce((acc, key) => acc?.[key], obj);
 }
 function promiseAllObject(promisesObj) {
   const keys = Object.keys(promisesObj);
@@ -72745,11 +72745,11 @@ function explicitlyAborted(x2, startIndex = 0) {
   }
   return false;
 }
-function prefixIssues(path25, issues) {
+function prefixIssues(path27, issues) {
   return issues.map((iss) => {
     var _a11;
     (_a11 = iss).path ?? (_a11.path = []);
-    iss.path.unshift(path25);
+    iss.path.unshift(path27);
     return iss;
   });
 }
@@ -73211,16 +73211,16 @@ function flattenError(error63, mapper = (issue2) => issue2.message) {
 }
 function formatError(error63, mapper = (issue2) => issue2.message) {
   const fieldErrors = { _errors: [] };
-  const processError = (error64, path25 = []) => {
+  const processError = (error64, path27 = []) => {
     for (const issue2 of error64.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path25, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path27, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path27, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path27, ...issue2.path]);
       } else {
-        const fullpath = [...path25, ...issue2.path];
+        const fullpath = [...path27, ...issue2.path];
         if (fullpath.length === 0) {
           fieldErrors._errors.push(mapper(issue2));
         } else {
@@ -73259,17 +73259,17 @@ function formatError(error63, mapper = (issue2) => issue2.message) {
 }
 function treeifyError(error63, mapper = (issue2) => issue2.message) {
   const result = { errors: [] };
-  const processError = (error64, path25 = []) => {
+  const processError = (error64, path27 = []) => {
     var _a11;
     for (const issue2 of error64.issues) {
       if (issue2.code === "invalid_union" && issue2.errors.length) {
-        issue2.errors.map((issues) => processError({ issues }, [...path25, ...issue2.path]));
+        issue2.errors.map((issues) => processError({ issues }, [...path27, ...issue2.path]));
       } else if (issue2.code === "invalid_key") {
-        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path27, ...issue2.path]);
       } else if (issue2.code === "invalid_element") {
-        processError({ issues: issue2.issues }, [...path25, ...issue2.path]);
+        processError({ issues: issue2.issues }, [...path27, ...issue2.path]);
       } else {
-        const fullpath = [...path25, ...issue2.path];
+        const fullpath = [...path27, ...issue2.path];
         if (fullpath.length === 0) {
           result.errors.push(mapper(issue2));
           continue;
@@ -73308,8 +73308,8 @@ function treeifyError(error63, mapper = (issue2) => issue2.message) {
 }
 function toDotPath(_path) {
   const segs = [];
-  const path25 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
-  for (const seg of path25) {
+  const path27 = _path.map((seg) => typeof seg === "object" ? seg.key : seg);
+  for (const seg of path27) {
     if (typeof seg === "number")
       segs.push(`[${seg}]`);
     else if (typeof seg === "symbol")
@@ -88860,11 +88860,11 @@ function normalizeObjectSchema(schema) {
   }
   return void 0;
 }
-function getDotPath(path25) {
-  if (path25.length === 0) {
+function getDotPath(path27) {
+  if (path27.length === 0) {
     return "object root";
   }
-  return path25.reduce((acc, seg, index) => {
+  return path27.reduce((acc, seg, index) => {
     if (index === 0) {
       return String(seg);
     }
@@ -91091,13 +91091,13 @@ function resolveRef(ref, ctx) {
   if (!ref.startsWith("#")) {
     throw new Error("External $ref is not supported, only local refs (#/...) are allowed");
   }
-  const path25 = ref.slice(1).split("/").filter(Boolean);
-  if (path25.length === 0) {
+  const path27 = ref.slice(1).split("/").filter(Boolean);
+  if (path27.length === 0) {
     return ctx.rootSchema;
   }
   const defsKey = ctx.version === "draft-2020-12" ? "$defs" : "definitions";
-  if (path25[0] === defsKey) {
-    const key = path25[1] === void 0 ? void 0 : decodeJSONPointerSegment(path25[1]);
+  if (path27[0] === defsKey) {
+    const key = path27[1] === void 0 ? void 0 : decodeJSONPointerSegment(path27[1]);
     if (!key || !ctx.defs[key]) {
       throw new Error(`Reference not found: ${ref}`);
     }
@@ -97353,10 +97353,10 @@ var StdioServerTransport = class {
 };
 
 // packages/mcp-server/src/handlers.ts
-import { execFileSync as execFileSync3 } from "node:child_process";
-import fs18 from "node:fs";
+import { execFileSync as execFileSync4 } from "node:child_process";
+import fs19 from "node:fs";
 import os13 from "node:os";
-import path24 from "node:path";
+import path26 from "node:path";
 
 // packages/shared/src/labels.ts
 var SCENE_CODES = [
@@ -97681,6 +97681,48 @@ var SCENES = {
   S16: { code: "S16", name: "Logo reveal", elements: "logo assembles from pieces, light sweep", needs: ["logo"], needsText: "a logo (or the project name)", fallback: "the name as 3D-looking text" }
 };
 
+// packages/shared/src/voice.ts
+var VOICES = ["af_heart", "am_michael", "bf_emma", "bm_george"];
+var VOICE_INFO = {
+  af_heart: "American English, female (warm, clear; the default)",
+  am_michael: "American English, male",
+  bf_emma: "British English, female",
+  bm_george: "British English, male"
+};
+var VOICE_BEATS = ["hook", "reveal", "features", "tech", "cta"];
+var VOICE_LIMITS = {
+  /** Characters per line. */
+  line: 120,
+  /** hook + reveal + 5 features + tech + cta. */
+  lines: 9,
+  /** The walkthrough with voice may grow up to this length. */
+  maxReelSeconds: 45,
+  /** A line starts this long after its beat starts. */
+  lead: 0.2,
+  /** A beat lasts at least the line + this (lead before, the rest after). */
+  pad: 0.4,
+  /**
+   * Speaking rate used to estimate a line's length before it is spoken. The four voices at speed 1
+   * measured 13–18 characters a second; a low number keeps the estimate on the long side.
+   */
+  charsPerSecond: 13
+};
+var voiceoverSchema = external_exports.strictObject({
+  voice: external_exports.enum(VOICES).default("af_heart"),
+  lines: external_exports.array(external_exports.strictObject({
+    beat: external_exports.enum(VOICE_BEATS),
+    /** For beat "features": index into content.features. */
+    feature: external_exports.number().int().min(0).optional(),
+    text: external_exports.string().trim().min(1).max(VOICE_LIMITS.line)
+  })).min(1).max(VOICE_LIMITS.lines)
+});
+function estimateSpeechSeconds(text2) {
+  return 0.3 + text2.trim().length / VOICE_LIMITS.charsPerSecond;
+}
+function voiceLineFor(lines, beat, feature) {
+  return lines.findIndex((l) => l.beat === beat && (beat !== "features" || l.feature === feature));
+}
+
 // packages/shared/src/storyboard.ts
 var SUPPORTED_VERSIONS = [1];
 var LIMITS = {
@@ -97705,7 +97747,8 @@ var LIMITS = {
   chatMin: 2,
   chatMax: 6,
   chatText: 90,
-  ctaText: 30
+  ctaText: 30,
+  releaseVersion: 20
 };
 var text = (max) => external_exports.string().trim().min(1).max(max);
 var hex3 = external_exports.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a hex colour like #0FA3A3");
@@ -97733,6 +97776,12 @@ var storyboardSchema = external_exports.strictObject({
     industry: external_exports.enum(INDUSTRIES),
     audience: external_exports.enum(AUDIENCES)
   }),
+  /** A "what's new" video: the version is shown as a badge, and the features are the changes in it. */
+  release: external_exports.strictObject({
+    version: text(LIMITS.releaseVersion),
+    previous: text(LIMITS.releaseVersion).optional(),
+    date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/, "must be a date like 2024-05-01").refine((d) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && (/* @__PURE__ */ new Date(`${d}T00:00:00Z`)).toISOString().startsWith(d), "not a real date").optional()
+  }).optional(),
   scene: external_exports.enum(SCENE_CODES),
   content: external_exports.strictObject({
     features: external_exports.array(external_exports.strictObject({
@@ -97757,11 +97806,15 @@ var storyboardSchema = external_exports.strictObject({
     mood: external_exports.enum(MOODS).optional(),
     music: external_exports.boolean().default(true)
   }).default({ music: true }),
+  /** Optional spoken lines for the walkthrough reel; each line is a fact with a source. */
+  voiceover: voiceoverSchema.optional(),
   outputs: external_exports.strictObject({
     post: external_exports.enum(["4:5", "1:1"]).default("4:5"),
     reels: external_exports.union([external_exports.literal(1), external_exports.literal(2)]).default(2),
-    image: external_exports.boolean().default(true)
-  }).default({ post: "4:5", reels: 2, image: true }),
+    image: external_exports.boolean().default(true),
+    /** LinkedIn carousel: carousel/slide-NN.png and carousel-linkedin.pdf (4:5 slides). */
+    carousel: external_exports.boolean().default(false)
+  }).default({ post: "4:5", reels: 2, image: true, carousel: false }),
   /** Where each fact came from: "README.md#L12", "package.json#name", "image", or "user". */
   sources: external_exports.record(external_exports.string(), external_exports.string().min(1)),
   /** Field paths the user wrote or chose themselves, e.g. "scene" or "project.pitch". */
@@ -97858,26 +97911,47 @@ function sequence(parts) {
 function featureSeconds(count) {
   return count <= 4 ? 12 / Math.max(1, count) : 3;
 }
-function planComposition(sb, id) {
+function planComposition(sb, id, voice) {
   const features = sb.content.features;
   if (id === "walkthrough") {
     const per = featureSeconds(features.length);
+    const lines = voice && sb.voiceover ? sb.voiceover.lines : [];
+    const slot = (base, line) => {
+      const d = line >= 0 ? voice?.[line] : void 0;
+      return d === void 0 ? base : Math.max(base, Math.ceil((d + VOICE_LIMITS.pad) * 10 - 1e-9) / 10);
+    };
+    const featureLen = features.map((_2, i) => slot(per, voiceLineFor(lines, "features", i)));
     const beats = sequence([
-      ["hook", 2],
-      ["reveal", 3],
-      ["features", per * features.length],
-      ["tech", sb.content.techStack.length > 0 ? 3 : 0],
-      ["cta", 4]
+      ["hook", slot(2, voiceLineFor(lines, "hook"))],
+      ["reveal", slot(3, voiceLineFor(lines, "reveal"))],
+      ["features", featureLen.reduce((a2, b2) => a2 + b2, 0)],
+      ["tech", sb.content.techStack.length > 0 ? slot(3, voiceLineFor(lines, "tech")) : 0],
+      ["cta", slot(4, voiceLineFor(lines, "cta"))]
     ]);
     const fStart = beats.find((b2) => b2.name === "features")?.start ?? 5;
+    let at = fStart;
+    const slots = featureLen.map((len, i) => {
+      const s = { index: i, start: at, end: at + len };
+      at += len;
+      return s;
+    });
+    const cues = [];
+    lines.forEach((l, i) => {
+      const d = voice?.[i];
+      const span = l.beat === "features" ? slots[l.feature ?? -1] : beats.find((b2) => b2.name === l.beat);
+      if (d === void 0 || !span) return;
+      cues.push({ line: i, start: span.start + VOICE_LIMITS.lead, end: span.start + VOICE_LIMITS.lead + d, slotEnd: span.end });
+    });
+    cues.sort((a2, b2) => a2.start - b2.start);
     return {
       id,
       framing: REEL_FRAMING,
       duration: beats.at(-1)?.end ?? 0,
       beats,
       loops: false,
-      features: features.map((_2, i) => ({ index: i, start: fStart + i * per, end: fStart + (i + 1) * per })),
-      heroTime: 4.5
+      features: slots,
+      heroTime: (beats.find((b2) => b2.name === "reveal")?.end ?? 5) - 0.5,
+      ...cues.length ? { voice: cues } : {}
     };
   }
   if (id === "teaser") {
@@ -97913,6 +97987,7 @@ function frameCount(plan) {
 // packages/shared/src/validate.ts
 var IMAGE_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".svg"];
 var GIT_SOURCES = ["remote", "branch", "tag", "tags", "firstCommit", "lastCommit", "commitCount"];
+var GIT_COMMIT_SOURCE = /^git:commit:([0-9a-fA-F]{7,40})$/;
 var ABSOLUTE_PATH = /^(?:\/|[A-Za-z]:[\\/]|\\\\)/;
 function factFields(sb) {
   const f = ["project.name", "project.pitch"];
@@ -97928,13 +98003,48 @@ function factFields(sb) {
   if (sb.content.flow) f.push("content.flow");
   sb.content.numbers?.forEach((_2, i) => f.push(`content.numbers[${i}]`));
   if (sb.content.chat) f.push("content.chat");
+  if (sb.release) {
+    f.push("release.version");
+    if (sb.release.previous) f.push("release.previous");
+    if (sb.release.date) f.push("release.date");
+  }
   if (!CTA_PRESETS.some((p) => p.toLowerCase() === sb.cta.text.toLowerCase())) f.push("cta.text");
   const links = [sb.project.links?.primary, sb.project.links?.repo];
   if (sb.cta.url && !links.includes(sb.cta.url)) f.push("cta.url");
+  sb.voiceover?.lines.forEach((_2, i) => f.push(`voiceover.lines[${i}]`));
   return f;
 }
-function isFileSource(source2) {
-  return source2 !== "user" && source2 !== "image" && !source2.startsWith("git:");
+function voiceoverErrors(sb) {
+  const vo = sb.voiceover;
+  if (!vo) return [];
+  const errors = [];
+  const n = sb.content.features.length;
+  const seen = /* @__PURE__ */ new Map();
+  vo.lines.forEach((l, i) => {
+    const at = `voiceover.lines[${i}]`;
+    if (l.beat === "features") {
+      if (l.feature === void 0) errors.push(`${at}.feature: a "features" line needs the feature it talks about (0\u2013${n - 1})`);
+      else if (l.feature >= n) errors.push(`${at}.feature: index ${l.feature} but there are ${n} features (0\u2013${n - 1})`);
+    } else if (l.feature !== void 0) {
+      errors.push(`${at}.feature: only "features" lines have a feature (this line is for "${l.beat}")`);
+    }
+    if (l.beat === "tech" && sb.content.techStack.length === 0) errors.push(`${at}: a "tech" line needs content.techStack (the walkthrough has no tech beat without it)`);
+    const key = l.beat === "features" ? `features ${l.feature}` : l.beat;
+    const first2 = seen.get(key);
+    if (first2 !== void 0) errors.push(`${at}: lines[${first2}] is already spoken in "${key}"; use one line per beat (and one per feature)`);
+    else seen.set(key, i);
+  });
+  if (errors.length > 0) return errors;
+  const est = vo.lines.map((l) => estimateSpeechSeconds(l.text));
+  const seconds = planComposition(sb, "walkthrough", est).duration;
+  if (seconds > VOICE_LIMITS.maxReelSeconds) {
+    const longest = est.map((s, i) => [s, i]).sort((a2, b2) => b2[0] - a2[0]).slice(0, 3).map(([, i]) => `lines[${i}]`);
+    errors.push(`voiceover: spoken, the walkthrough would last about ${Math.round(seconds)} s (max ${VOICE_LIMITS.maxReelSeconds} s). Shorten the lines (longest: ${longest.join(", ")}) or drop some.`);
+  }
+  return errors;
+}
+function needsRoot(source2) {
+  return source2 !== "user" && source2 !== "image" && !source2.startsWith("git:") || GIT_COMMIT_SOURCE.test(source2);
 }
 function checkSource(sb, source2, files) {
   if (source2 === "user") {
@@ -97943,9 +98053,15 @@ function checkSource(sb, source2, files) {
   if (source2 === "image") {
     return sb.input.kind !== "project" && sb.input.image ? null : '"image" is only a source when the input is an image (input.kind "image" or "both", with input.image)';
   }
+  if (source2.startsWith("git:commit:")) {
+    const sha = GIT_COMMIT_SOURCE.exec(source2)?.[1];
+    if (!sha) return `"${source2}" is not a commit (use git:commit:<hash> with a 7\u201340 character hash from scan_project)`;
+    const r2 = files.gitCommit?.(sb.input.root, sha);
+    return !r2 || r2.ok ? null : r2.reason;
+  }
   if (source2.startsWith("git:")) {
     const fact = source2.slice("git:".length);
-    return GIT_SOURCES.includes(fact) ? null : `"${source2}" is not a git fact (use ${GIT_SOURCES.map((g) => `git:${g}`).join(", ")})`;
+    return GIT_SOURCES.includes(fact) ? null : `"${source2}" is not a git fact (use ${GIT_SOURCES.map((g) => `git:${g}`).join(", ")}, or git:commit:<hash>)`;
   }
   const file2 = (source2.split("#")[0] ?? "").trim();
   if (!file2 || /^(\.[\\/]?)+$/.test(file2) || /[\\/]$/.test(file2)) {
@@ -98009,6 +98125,9 @@ function validateStoryboard(raw, files) {
       errors.push(`content.features[${i}].screenshot: index ${f.screenshot} but there are ${sb.project.screenshots.length} screenshots`);
     }
   });
+  if (sb.release && sb.labels.purpose !== "update") {
+    errors.push(`labels.purpose: must be "update" when the storyboard has a release (got "${sb.labels.purpose}")`);
+  }
   const type = typeById(sb.labels.type);
   if (type && sb.scene !== type.scene && !type.alsoFits.includes(sb.scene) && !sb.userProvided.includes("scene")) {
     errors.push(`scene: ${sb.scene} doesn't fit type ${type.id} (${type.name}); use ${[type.scene, ...type.alsoFits].join(" or ")}, or add "scene" to userProvided if the user chose it`);
@@ -98022,6 +98141,7 @@ function validateStoryboard(raw, files) {
     return sb.content[need] === void 0;
   });
   if (missing.length > 0) warnings.push(`${sb.scene} (${scene.name}) has no ${missing.join(", ")}: its fallback is used (${scene.fallback}).`);
+  errors.push(...voiceoverErrors(sb));
   warnings.push(...resolveTheme(sb).warnings);
   for (const field of factFields(sb)) {
     if (sb.userProvided.includes(field)) continue;
@@ -98030,11 +98150,19 @@ function validateStoryboard(raw, files) {
       errors.push(`sources: "${field}" has no source. Add where it came from (e.g. "README.md#L12"), or add it to userProvided if the user wrote it`);
       continue;
     }
-    if (isFileSource(source2) && !rootOk) continue;
+    if (needsRoot(source2) && !rootOk) continue;
     const problem = checkSource(sb, source2, files);
     if (problem) errors.push(`sources["${field}"]: ${problem}`);
   }
   return { ok: errors.length === 0, storyboard: sb, errors, warnings };
+}
+
+// packages/shared/src/carousel.ts
+var CAROUSEL_SIZE = { width: 1080, height: 1350 };
+var CAROUSEL_DIR = "carousel";
+var CAROUSEL_PDF = "carousel-linkedin.pdf";
+function slideFileName(index) {
+  return `slide-${String(index + 1).padStart(2, "0")}.png`;
 }
 
 // packages/scanner/src/scan.ts
@@ -98206,6 +98334,99 @@ function isSkippedDir(name) {
   return SKIPPED_DIRS.includes(name);
 }
 
+// packages/scanner/src/changelog.ts
+var CHANGELOG_NAMES = ["changelog", "changes", "history", "releases", "news"];
+var CHANGELOG_FILE = /^(changelog|changes|history|releases|news)(\.(md|markdown|txt))?$/i;
+function isChangelogName(name) {
+  return CHANGELOG_FILE.test(name);
+}
+function pickChangelog(names) {
+  const rank = (n) => {
+    const m = CHANGELOG_FILE.exec(n);
+    if (!m) return Infinity;
+    const ext = (m[3] ?? "").toLowerCase();
+    return CHANGELOG_NAMES.indexOf(m[1].toLowerCase()) * 10 + (ext === "md" ? 0 : ext === "markdown" ? 1 : ext === "" ? 2 : 3);
+  };
+  return names.filter(isChangelogName).sort((a2, b2) => rank(a2) - rank(b2))[0];
+}
+function readChangelog(sfs, rootNames, redact) {
+  const name = pickChangelog(rootNames.filter((n) => !sfs.deny.isDenied(n)));
+  if (!name) return null;
+  const text2 = sfs.readText(name, 2 * 1024 * 1024);
+  return text2 ? parseChangelog(name, text2, redact) : null;
+}
+var MAX_ITEMS = 20;
+var MAX_TEXT = 200;
+var HEADING = /^(#{1,3})\s+(.*?)\s*#*\s*$/;
+var VERSION = /(?:^|[\s[(/])v?(\d+\.\d+(?:\.\d+)*(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?)(?=$|[\s\]),:;/])/i;
+var UNRELEASED = /^\[?\s*(unreleased|upcoming|next)\b/i;
+var DATE = /\b(\d{4}-\d{2}-\d{2})\b/;
+var ITEM = /^ {0,3}(?:[-*+]|\d{1,3}[.)])\s+(.+)$/;
+function cut(s) {
+  const t2 = s.trim();
+  return t2.length > MAX_TEXT ? `${t2.slice(0, MAX_TEXT)}\u2026` : t2;
+}
+function versionOf(text2) {
+  const linkText = /^\[([^\]]+)\]/.exec(text2)?.[1];
+  return VERSION.exec(linkText ?? text2)?.[1] ?? VERSION.exec(text2)?.[1];
+}
+function parseChangelog(path27, text2, redact) {
+  const lines = text2.split(/\r?\n/);
+  const headings = [];
+  let fence = false;
+  lines.forEach((l, i) => {
+    if (/^\s*(```|~~~)/.test(l)) fence = !fence;
+    if (fence) return;
+    const m = HEADING.exec(l);
+    if (!m) return;
+    const t2 = m[2] ?? "";
+    const version2 = versionOf(t2);
+    headings.push({ line: i + 1, level: m[1].length, text: t2, unreleased: !version2 && UNRELEASED.test(t2), ...version2 ? { version: version2 } : {} });
+  });
+  const sections = headings.filter((h) => h.version || h.unreleased);
+  if (sections.length === 0) return null;
+  for (let s = 0; s < sections.length; s++) {
+    const h = sections[s];
+    const next = sections[s + 1];
+    const stop = headings.find((o) => o.line > h.line && (o.version || o.unreleased || o.level < h.level));
+    const endExclusive = Math.min(stop?.line ?? lines.length + 1, next?.line ?? lines.length + 1);
+    const items = [];
+    let group;
+    let content = false;
+    for (let n = h.line + 1; n < endExclusive; n++) {
+      const l = lines[n - 1] ?? "";
+      const sub = HEADING.exec(l) ?? /^(#{4,6})\s+(.*?)\s*#*\s*$/.exec(l);
+      if (sub) {
+        group = cut(redact(sub[2] ?? "")) || void 0;
+        continue;
+      }
+      if (!l.trim() || /^\[[^\]]+\]:\s*\S/.test(l)) continue;
+      content = true;
+      const it = ITEM.exec(l);
+      if (!it || items.length >= MAX_ITEMS) continue;
+      const t2 = cut(redact(it[1] ?? ""));
+      if (t2) items.push({ line: n, text: t2, ...group ? { group } : {} });
+    }
+    if (h.unreleased && !content) continue;
+    let end = endExclusive - 1;
+    while (end > h.line && !(lines[end - 1] ?? "").trim()) end--;
+    const date5 = DATE.exec(h.text)?.[1];
+    const prev = sections.slice(s + 1).find((o) => o.version);
+    return {
+      path: path27,
+      heading: cut(redact(h.text)),
+      ...h.version ? { version: h.version } : {},
+      ...date5 ? { date: date5 } : {},
+      ...h.unreleased ? { unreleased: true } : {},
+      startLine: h.line,
+      endLine: end,
+      items,
+      ...prev?.version ? { previous: { version: prev.version, line: prev.line } } : {}
+    };
+  }
+  return null;
+}
+
 // packages/scanner/src/git.ts
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -98233,6 +98454,10 @@ function sanitizeRemote(url2) {
   } catch {
     return void 0;
   }
+}
+function isRepoTop(root) {
+  const top2 = git(root, ["rev-parse", "--show-toplevel"]);
+  return !!top2 && samePath(top2, root);
 }
 function samePath(a2, b2) {
   const real = (p) => {
@@ -98268,6 +98493,33 @@ function gitFacts(root) {
   if (last2) facts.lastCommit = last2;
   if (count && /^\d+$/.test(count)) facts.commitCount = Number(count);
   return facts;
+}
+var MAX_RELEASE_ITEMS = 20;
+function gitRelease(root, redact) {
+  const tagRef = (t2) => `refs/tags/${t2}`;
+  const latest = git(root, ["describe", "--tags", "--abbrev=0", "HEAD"]) || void 0;
+  const previous = latest ? git(root, ["describe", "--tags", "--abbrev=0", `${tagRef(latest)}^`]) || void 0 : void 0;
+  const range = latest && previous ? `${tagRef(previous)}..${tagRef(latest)}` : "HEAD";
+  const log = git(root, ["log", "--no-merges", `--max-count=${MAX_RELEASE_ITEMS}`, "--format=%h%x1f%as%x1f%s", range, "--"]);
+  if (log === null) return void 0;
+  const commits = [];
+  for (const line of log.split("\n")) {
+    const [sha, date5, subject] = line.split("");
+    if (!sha || !date5 || subject === void 0) continue;
+    const clean = redact(subject).trim();
+    if (!clean) continue;
+    commits.push({ sha, date: date5, subject: clean.length > 200 ? `${clean.slice(0, 200)}\u2026` : clean });
+  }
+  const out = { range: latest && previous ? `${previous}..${latest}` : "recent", commits };
+  if (latest) {
+    out.latestTag = latest;
+    const date5 = git(root, ["log", "-1", "--format=%as", tagRef(latest), "--"]);
+    if (date5) out.latestTagDate = date5;
+    const since = git(root, ["rev-list", "--count", `${tagRef(latest)}..HEAD`, "--"]);
+    if (since && /^\d+$/.test(since)) out.commitsSinceLatestTag = Number(since);
+  }
+  if (previous) out.previousTag = previous;
+  return out;
 }
 
 // packages/scanner/src/images.ts
@@ -98771,6 +99023,7 @@ function emptyResult(root, kind) {
     colors: [],
     license: null,
     git: { isRepo: false, tags: [] },
+    release: {},
     deniedCount: 0,
     notes: []
   };
@@ -98878,7 +99131,13 @@ function scanProject(projectPath, opts = {}) {
     }
   }
   result.colors = findColors(sfs, files);
+  const changelog = readChangelog(sfs, files.filter((f) => f.depth === 1).map((f) => f.rel), redactSecrets);
+  if (changelog) result.release.changelog = changelog;
   result.git = gitFacts(root);
+  if (result.git.isRepo) {
+    const rel = gitRelease(root, redactSecrets);
+    if (rel) result.release.git = rel;
+  }
   if (result.git.parentRepo) {
     result.notes.push("This folder has no git repository of its own; it is inside a larger one. Git facts (remote, commits, tags) were left out because they describe the larger repository: don't use git: sources.");
   }
@@ -98887,10 +99146,13 @@ function scanProject(projectPath, opts = {}) {
 }
 
 // packages/renderer/src/node/render.ts
-import fs16 from "node:fs";
+import fs17 from "node:fs";
 import os12 from "node:os";
-import path22 from "node:path";
+import path24 from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
+
+// packages/renderer/src/node/carousel.ts
+import path20 from "node:path";
 
 // packages/renderer/src/node/engine.ts
 import { spawn as spawn4 } from "node:child_process";
@@ -98908,14 +99170,14 @@ var WRITE_NOFOLLOW_FLAGS = fs4.constants.O_WRONLY | fs4.constants.O_CREAT | fs4.
 var WRITE_NOFOLLOW_NOOVERWRITE_FLAGS = fs4.constants.O_WRONLY | fs4.constants.O_CREAT | fs4.constants.O_EXCL | fs4.constants.O_NOFOLLOW;
 var WRITE_NOOVERWRITE_FLAGS = fs4.constants.O_WRONLY | fs4.constants.O_CREAT | fs4.constants.O_EXCL;
 var WRITE_NOFOLLOW_MODE = 384;
-async function readFile(path25, encoding) {
+async function readFile(path27, encoding) {
   if (!environment.value.followSymlinks && fs4.constants.O_NOFOLLOW !== void 0) {
-    return await fs4.promises.readFile(path25, {
+    return await fs4.promises.readFile(path27, {
       encoding,
       flag: READ_NOFOLLOW_FLAGS
     });
   }
-  return await fs4.promises.readFile(path25, { encoding });
+  return await fs4.promises.readFile(path27, { encoding });
 }
 environment.value = {
   path: path4,
@@ -99260,9 +99522,9 @@ var BrowserLauncher = class {
     }
     if (Array.isArray(enableExtensions)) {
       await Promise.all([
-        enableExtensions.map((path25) => {
-          return browser.installExtension(path25, {
-            enabledInIncognito: extensionsEnabledInIncognito.includes(path25)
+        enableExtensions.map((path27) => {
+          return browser.installExtension(path27, {
+            enabledInIncognito: extensionsEnabledInIncognito.includes(path27)
           });
         })
       ]);
@@ -99475,8 +99737,8 @@ var rmOptions = {
   maxRetries: 10,
   retryDelay: 100
 };
-async function rm4(path25) {
-  await fs9.promises.rm(path25, rmOptions);
+async function rm4(path27) {
+  await fs9.promises.rm(path27, rmOptions);
 }
 
 // node_modules/puppeteer-core/lib/puppeteer/node/ChromeLauncher.js
@@ -99557,10 +99819,10 @@ var ChromeLauncher = class extends BrowserLauncher {
   /**
    * @internal
    */
-  async cleanUserDataDir(path25, opts) {
+  async cleanUserDataDir(path27, opts) {
     if (opts.isTemp) {
       try {
-        await rm4(path25);
+        await rm4(path27);
       } catch (error63) {
         this.logger(DEBUG_PREFIXES.error)?.(error63);
       }
@@ -100705,7 +100967,7 @@ async function openBrowser(chrome2, software = false, count = 1, extras = {}) {
   }
   return { browsers, software, close: close2 };
 }
-async function openPage(session, server, payload, plan, index = 0) {
+async function newLocalPage(session, server, index = 0) {
   const browser = session.browsers[index % session.browsers.length];
   const page = await browser.newPage();
   const errors = [];
@@ -100713,9 +100975,13 @@ async function openPage(session, server, payload, plan, index = 0) {
   await page.setRequestInterception(true);
   page.on("request", (r) => {
     const u = r.url();
-    if (u.startsWith(server.url) || u.startsWith("data:") || u.startsWith("blob:")) void r.continue();
+    if (u.startsWith(server.url) || u.startsWith("data:") || u.startsWith("blob:") || u === "about:blank") void r.continue();
     else void r.abort();
   });
+  return { page, errors };
+}
+async function openPage(session, server, payload, plan, index = 0) {
+  const { page, errors } = await newLocalPage(session, server, index);
   await page.setViewport({ width: plan.framing.width, height: plan.framing.height, deviceScaleFactor: 1 });
   await page.goto(`${server.url}/index.html`, { waitUntil: "load" });
   try {
@@ -100737,11 +101003,17 @@ function runFfmpeg(ffmpeg, args) {
     p.on("close", (code) => code === 0 ? resolve7() : reject(new Error(`FFmpeg failed (${code}): ${err.slice(-800)}`)));
   });
 }
-async function renderStill(job) {
+async function stillPng(job) {
   const { page, info } = await openPage(job.session, job.server, job.payload, job.plan);
-  await page.evaluate((t2) => window.shipshow.seek(t2), job.plan.heroTime);
-  const png = await page.screenshot({ type: "png" });
-  await page.close();
+  try {
+    await page.evaluate((t2) => window.shipshow.seek(t2), job.plan.heroTime);
+    return { png: await page.screenshot({ type: "png" }), info };
+  } finally {
+    await page.close();
+  }
+}
+async function renderStill(job) {
+  const { png, info } = await stillPng(job);
   writeFileSafe(job.outFile, png);
   job.onProgress?.(1, 1);
   return info;
@@ -100790,9 +101062,69 @@ async function renderVideo(job) {
   return info;
 }
 
+// packages/renderer/src/node/carousel.ts
+var PDF_CSS = { width: CAROUSEL_SIZE.width * 96 / 72, height: CAROUSEL_SIZE.height * 96 / 72 };
+function pdfInfo(pdf) {
+  const text2 = Buffer.from(pdf).toString("latin1");
+  const pages = (text2.match(/\/Type\s*\/Page(?![a-zA-Z])/g) ?? []).length;
+  const mediaBoxes = [...text2.matchAll(/\/MediaBox\s*\[([^\]]*)\]/g)].map((m) => (m[1] ?? "").trim().split(/\s+/).map(Number));
+  return { pages, mediaBoxes };
+}
+var escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+async function renderCarousel(job) {
+  const dir = makeDirInside(job.outputDir, CAROUSEL_DIR);
+  const warnings = [];
+  const { page, errors } = await newLocalPage(job.session, job.server);
+  const slides = [];
+  try {
+    await page.setViewport({ width: CAROUSEL_SIZE.width, height: CAROUSEL_SIZE.height, deviceScaleFactor: 1 });
+    await page.goto(`${job.server.url}/carousel.html`, { waitUntil: "load" });
+    const payload = { ...job.payload, ...job.cover ? { cover: `data:image/png;base64,${Buffer.from(job.cover).toString("base64")}` } : {} };
+    let count;
+    try {
+      ({ count } = await page.evaluate(async (p) => window.carousel.load(p), payload));
+    } catch (e) {
+      throw new Error(`The carousel page failed to load: ${e.message}${errors.length ? ` (${errors.join("; ")})` : ""}`);
+    }
+    for (let i = 0; i < count; i++) {
+      const r = await page.evaluate(async (n) => window.carousel.show(n), i);
+      if (r.overflow) warnings.push(`Carousel slide ${i + 1} (${r.kind}): the text is very long and may be cut off; shorten it.`);
+      const file2 = path20.join(dir, slideFileName(i));
+      writeFileSafe(file2, await page.screenshot({ type: "png" }));
+      slides.push(file2);
+      job.onProgress?.(i + 1, count + 1);
+    }
+    const imgs = slides.map((f) => `<img src="${job.server.assetUrl(f)}" alt="">`).join("");
+    await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(job.payload.storyboard.project.name)}</title><style>
+      @page { size: ${PDF_CSS.width}px ${PDF_CSS.height}px; margin: 0 }
+      html, body { margin: 0; padding: 0; background: #FFFFFF }
+      img { display: block; width: ${PDF_CSS.width}px; height: ${PDF_CSS.height}px; break-after: page }
+      img:last-child { break-after: auto }
+    </style></head><body>${imgs}</body></html>`, { waitUntil: "load" });
+    const pdf = await page.pdf({
+      width: `${PDF_CSS.width}px`,
+      height: `${PDF_CSS.height}px`,
+      printBackground: true,
+      preferCSSPageSize: true,
+      margin: { top: 0, right: 0, bottom: 0, left: 0 },
+      tagged: false,
+      outline: false
+    });
+    const info = pdfInfo(pdf);
+    if (info.pages !== slides.length) throw new Error(`The carousel PDF has ${info.pages} pages instead of ${slides.length}.`);
+    const pdfFile = path20.join(job.outputDir, CAROUSEL_PDF);
+    writeFileSafe(pdfFile, pdf);
+    job.onProgress?.(count + 1, count + 1);
+    return { slides, pdf: pdfFile, warnings };
+  } finally {
+    await page.close().catch(() => void 0);
+  }
+}
+
 // packages/renderer/src/node/files.ts
+import { execFileSync as execFileSync3 } from "node:child_process";
 import fs14 from "node:fs";
-import path20 from "node:path";
+import path21 from "node:path";
 function nodeFileChecker() {
   const denyCache = /* @__PURE__ */ new Map();
   const denyFor = (root) => {
@@ -100800,7 +101132,7 @@ function nodeFileChecker() {
     if (!d) {
       let gi = "";
       try {
-        gi = fs14.readFileSync(path20.join(root, ".gitignore"), "utf8");
+        gi = fs14.readFileSync(path21.join(root, ".gitignore"), "utf8");
       } catch {
       }
       d = createDenyList(gi);
@@ -100810,19 +101142,163 @@ function nodeFileChecker() {
   };
   return {
     check(root, rel) {
-      if (!path20.isAbsolute(root)) return { ok: false, reason: `input.root must be an absolute path (got "${root}")` };
+      if (!path21.isAbsolute(root)) return { ok: false, reason: `input.root must be an absolute path (got "${root}")` };
       if (!fs14.existsSync(root)) return { ok: false, reason: `input.root "${root}" does not exist` };
       const norm = rel.replace(/\\/g, "/");
-      if (path20.isAbsolute(norm) || /^[a-zA-Z]:/.test(norm)) return { ok: false, reason: `"${rel}" must be relative to input.root` };
+      if (path21.isAbsolute(norm) || /^[a-zA-Z]:/.test(norm)) return { ok: false, reason: `"${rel}" must be relative to input.root` };
       if (denyFor(root).isDenied(norm)) return { ok: false, reason: `"${rel}" is a private file (deny list) and can't be used` };
-      if (!fs14.existsSync(path20.resolve(root, norm))) return { ok: false, reason: `"${rel}" does not exist` };
-      const inside = resolveInside(root, norm);
-      if (!inside || !isInside(inside, fs14.realpathSync.native(root))) return { ok: false, reason: `"${rel}" is outside the project folder` };
+      if (!fs14.existsSync(path21.resolve(root, norm))) return { ok: false, reason: `"${rel}" does not exist` };
+      const inside2 = resolveInside(root, norm);
+      if (!inside2 || !isInside(inside2, fs14.realpathSync.native(root))) return { ok: false, reason: `"${rel}" is outside the project folder` };
       const abs = resolveInside(root, norm, denyFor(root));
       if (!abs) return { ok: false, reason: `"${rel}" leads to a private file (deny list) and can't be used` };
       return { ok: true, abs, isFile: fs14.statSync(abs).isFile() };
+    },
+    gitCommit(root, sha) {
+      return gitCommitExists(root, sha);
     }
   };
+}
+function gitCommitExists(root, sha) {
+  if (!/^[0-9a-fA-F]{7,40}$/.test(sha)) return { ok: false, reason: `"${sha}" is not a commit hash` };
+  if (!path21.isAbsolute(root) || !fs14.existsSync(root)) return { ok: false, reason: `input.root "${root}" does not exist` };
+  if (!isRepoTop(root)) return { ok: false, reason: `git:commit:${sha}: the project folder is not the top of its own git repository` };
+  try {
+    execFileSync3("git", ["cat-file", "-e", `${sha}^{commit}`], { cwd: root, stdio: "ignore", timeout: 5e3, windowsHide: true });
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: `git:commit:${sha} is not a commit in this repository` };
+  }
+}
+
+// packages/renderer/src/node/mix.ts
+var SAMPLE_RATE = 44100;
+var DUCK = 0.28;
+var DUCK_ATTACK = 0.25;
+var DUCK_RELEASE = 0.5;
+var VOICE_RMS = 0.16;
+var VOICE_PEAK = 0.89;
+var MIX_PEAK = 0.89;
+function trimSilence(samples, rate, threshold = 0.012, margin = 0.04) {
+  let a2 = 0;
+  let b2 = samples.length - 1;
+  while (a2 < samples.length && Math.abs(samples[a2]) < threshold) a2++;
+  while (b2 > a2 && Math.abs(samples[b2]) < threshold) b2--;
+  if (a2 >= samples.length) return new Float32Array(0);
+  const m = Math.round(margin * rate);
+  return samples.slice(Math.max(0, a2 - m), Math.min(samples.length, b2 + 1 + m));
+}
+function resample(input3, from2, to) {
+  if (from2 === to) return input3.slice();
+  const n = Math.floor(input3.length * to / from2);
+  const out = new Float32Array(n);
+  const at = (i) => input3[Math.min(input3.length - 1, Math.max(0, i))];
+  for (let i = 0; i < n; i++) {
+    const x2 = i * from2 / to;
+    const k = Math.floor(x2);
+    const t2 = x2 - k;
+    const p0 = at(k - 1), p1 = at(k), p2 = at(k + 1), p3 = at(k + 2);
+    out[i] = p1 + 0.5 * t2 * (p2 - p0 + t2 * (2 * p0 - 5 * p1 + 4 * p2 - p3 + t2 * (3 * (p1 - p2) + p3 - p0)));
+  }
+  return out;
+}
+function normalizeVoice(samples) {
+  let sum = 0;
+  let peak = 0;
+  for (const s of samples) {
+    sum += s * s;
+    peak = Math.max(peak, Math.abs(s));
+  }
+  if (peak === 0) return samples.slice();
+  const rms = Math.sqrt(sum / samples.length);
+  const gain = Math.min(VOICE_RMS / rms, VOICE_PEAK / peak);
+  return samples.map((s) => s * gain);
+}
+var smooth = (x2) => x2 * x2 * (3 - 2 * x2);
+function duckSpans(spans) {
+  const out = [];
+  for (const s of [...spans].sort((a2, b2) => a2.start - b2.start)) {
+    const last2 = out.at(-1);
+    if (last2 && s.start - last2.end < DUCK_ATTACK + DUCK_RELEASE) last2.end = Math.max(last2.end, s.end);
+    else out.push({ ...s });
+  }
+  return out;
+}
+function duckGain(t2, spans) {
+  let g = 1;
+  for (const s of spans) {
+    let v2 = 1;
+    if (t2 >= s.start && t2 <= s.end) v2 = DUCK;
+    else if (t2 < s.start && t2 > s.start - DUCK_ATTACK) v2 = DUCK + (1 - DUCK) * smooth((s.start - t2) / DUCK_ATTACK);
+    else if (t2 > s.end && t2 < s.end + DUCK_RELEASE) v2 = DUCK + (1 - DUCK) * smooth((t2 - s.end) / DUCK_RELEASE);
+    g = Math.min(g, v2);
+  }
+  return g;
+}
+function mixVoiceover(music, seconds, lines) {
+  const n = Math.ceil(seconds * SAMPLE_RATE);
+  const out = new Float32Array(n * 2);
+  const spans = duckSpans(lines.map((l) => ({ start: l.start, end: l.start + l.samples.length / SAMPLE_RATE })));
+  if (music) {
+    for (let i = 0; i < n && i * 2 + 1 < music.length; i++) {
+      const g = duckGain(i / SAMPLE_RATE, spans);
+      out[i * 2] = music[i * 2] * g;
+      out[i * 2 + 1] = music[i * 2 + 1] * g;
+    }
+  }
+  for (const l of lines) {
+    const at = Math.round(l.start * SAMPLE_RATE);
+    for (let j2 = 0; j2 < l.samples.length && at + j2 < n; j2++) {
+      if (at + j2 < 0) continue;
+      out[(at + j2) * 2] = out[(at + j2) * 2] + l.samples[j2];
+      out[(at + j2) * 2 + 1] = out[(at + j2) * 2 + 1] + l.samples[j2];
+    }
+  }
+  let peak = 0;
+  for (const s of out) peak = Math.max(peak, Math.abs(s));
+  if (peak > MIX_PEAK) {
+    const g = MIX_PEAK / peak;
+    for (let i = 0; i < out.length; i++) out[i] = out[i] * g;
+  }
+  return out;
+}
+var SRT_ROW = 42;
+var SRT_ROWS = 2;
+function wrap(text2, width) {
+  const rows = [];
+  let row = "";
+  for (const word of text2.split(/\s+/).filter(Boolean)) {
+    if (row && row.length + 1 + word.length > width) {
+      rows.push(row);
+      row = word;
+    } else row = row ? `${row} ${word}` : word;
+  }
+  if (row) rows.push(row);
+  return rows;
+}
+function stamp(seconds) {
+  const ms = Math.max(0, Math.round(seconds * 1e3));
+  const p = (v2, w2 = 2) => String(v2).padStart(w2, "0");
+  return `${p(Math.floor(ms / 36e5))}:${p(Math.floor(ms / 6e4) % 60)}:${p(Math.floor(ms / 1e3) % 60)},${p(ms % 1e3, 3)}`;
+}
+function toSrt(subs) {
+  const blocks = [];
+  for (const s of [...subs].sort((a2, b2) => a2.start - b2.start)) {
+    const rows = wrap(s.text.trim(), SRT_ROW);
+    const groups = [];
+    for (let i = 0; i < rows.length; i += SRT_ROWS) groups.push(rows.slice(i, i + SRT_ROWS));
+    const total = groups.reduce((a2, g) => a2 + g.join(" ").length, 0);
+    let t2 = s.start;
+    for (const g of groups) {
+      const end = g === groups.at(-1) ? s.end : t2 + (s.end - s.start) * g.join(" ").length / total;
+      blocks.push(`${blocks.length + 1}
+${stamp(t2)} --> ${stamp(end)}
+${g.join("\n")}
+`);
+      t2 = end;
+    }
+  }
+  return blocks.join("\n");
 }
 
 // packages/renderer/src/node/music.ts
@@ -100916,18 +101392,30 @@ function toWav(stereo) {
 // packages/renderer/src/node/server.ts
 import fs15 from "node:fs";
 import http2 from "node:http";
-import path21 from "node:path";
+import path22 from "node:path";
 var TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
+  ".mjs": "text/javascript",
   ".woff2": "font/woff2",
   ".png": "image/png",
   ".jpg": "image/jpeg",
   ".jpeg": "image/jpeg",
   ".webp": "image/webp",
-  ".svg": "image/svg+xml"
+  ".svg": "image/svg+xml",
+  ".json": "application/json",
+  ".wasm": "application/wasm"
 };
-async function startServer(webDir2) {
+var ISOLATED = {
+  "cross-origin-opener-policy": "same-origin",
+  "cross-origin-embedder-policy": "require-corp",
+  "cross-origin-resource-policy": "same-origin"
+};
+function inside(dir, pathname) {
+  const candidate = path22.resolve(dir, `.${pathname}`);
+  return candidate.startsWith(path22.resolve(dir) + path22.sep) ? candidate : void 0;
+}
+async function startServer(webDir2, mount) {
   const assets = [];
   const server = http2.createServer((req, res) => {
     let pathname;
@@ -100938,29 +101426,36 @@ async function startServer(webDir2) {
       return;
     }
     let file2;
+    let headers = {};
     const m = /^\/asset\/(\d+)$/.exec(pathname);
     if (m) file2 = assets[Number(m[1])];
-    else {
-      const candidate = path21.resolve(webDir2, `.${pathname === "/" ? "/index.html" : pathname}`);
-      if (candidate.startsWith(path21.resolve(webDir2) + path21.sep)) file2 = candidate;
-    }
+    else if (mount && pathname.startsWith(mount.prefix)) {
+      headers = ISOLATED;
+      const rel = pathname.slice(mount.prefix.length - 1);
+      const body = mount.files?.[rel];
+      if (body !== void 0) {
+        res.writeHead(200, { "content-type": TYPES[path22.extname(rel).toLowerCase()] ?? "text/plain", "cache-control": "no-store", ...headers }).end(body);
+        return;
+      }
+      file2 = inside(mount.dir, rel);
+    } else file2 = inside(webDir2, pathname === "/" ? "/index.html" : pathname);
     let isFile = false;
     try {
       isFile = !!file2 && fs15.statSync(file2).isFile();
     } catch {
     }
     if (!file2 || !isFile) {
-      res.writeHead(404).end();
+      res.writeHead(404, headers).end();
       return;
     }
-    const type = TYPES[path21.extname(file2).toLowerCase()] ?? "application/octet-stream";
+    const type = TYPES[path22.extname(file2).toLowerCase()] ?? "application/octet-stream";
     const stream = fs15.createReadStream(file2);
     stream.on("error", (e) => {
       if (!res.headersSent) res.writeHead(e.code === "ENOENT" ? 404 : 500).end();
       else res.destroy();
     });
     stream.on("open", () => {
-      res.writeHead(200, { "content-type": type, "cache-control": "no-store" });
+      res.writeHead(200, { "content-type": type, "cache-control": "no-store", ...headers });
       stream.pipe(res);
     });
   });
@@ -100979,6 +101474,199 @@ async function startServer(webDir2) {
     },
     close: () => new Promise((resolve7) => server.close(() => resolve7()))
   };
+}
+
+// packages/renderer/src/node/voice-install.ts
+import { createHash as createHash3 } from "node:crypto";
+import fs16 from "node:fs";
+import path23 from "node:path";
+var VOICE_VERSION = "kokoro-82m-v1.0-q8.1";
+var VOICE_MODEL_ID = "onnx-community/Kokoro-82M-v1.0-ONNX";
+var HF = `https://huggingface.co/${VOICE_MODEL_ID}/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231`;
+var NPM = "https://cdn.jsdelivr.net/npm";
+var MODEL = `models/${VOICE_MODEL_ID}`;
+var VOICE_FILES = [
+  // Speech runtime (JavaScript + WebAssembly).
+  { rel: "js/kokoro.js", url: `${NPM}/kokoro-js@1.2.1/dist/kokoro.js`, size: 10979, sha256: "31b1db2aa4a7411f55786900f0cbdd0351f1063859b107f9a99699a03b098b7d" },
+  { rel: "js/phonemizer.js", url: `${NPM}/phonemizer@1.2.1/dist/phonemizer.js`, size: 1322380, sha256: "193481f474f7c1ea81df3195d18b45df8ef7254dbdccb3f193d60215c4897bec" },
+  { rel: "js/transformers.min.js", url: `${NPM}/@huggingface/transformers@3.5.1/dist/transformers.min.js`, size: 849451, sha256: "79fad8c1c2fd165bf1e77ace20ce023fab4dc13b6621f0e586c9b8c59c4d09d8" },
+  { rel: "ort/ort-wasm-simd-threaded.jsep.mjs", url: `${NPM}/@huggingface/transformers@3.5.1/dist/ort-wasm-simd-threaded.jsep.mjs`, size: 44484, sha256: "08fb86ec433c78bfb032c5d84a68b8e8e5a8d81268fa39e24314179a5767a5b9" },
+  { rel: "ort/ort-wasm-simd-threaded.jsep.wasm", url: `${NPM}/@huggingface/transformers@3.5.1/dist/ort-wasm-simd-threaded.jsep.wasm`, size: 21596019, sha256: "c46655e8a94afc45338d4cb2b840475f88e5012d524509916e505079c00bfa39" },
+  // Model (8-bit quantised) and its tokenizer.
+  { rel: `${MODEL}/config.json`, url: `${HF}/config.json`, size: 44, sha256: "df34b4f930b23447cd4dc410fabfb42eb3f24e803e6c3f97d618fb359380a36f" },
+  { rel: `${MODEL}/tokenizer.json`, url: `${HF}/tokenizer.json`, size: 3497, sha256: "77a02c8e164413299b4b4c403b14f8e0e1c1b727db4d46a09d6327b861060a34" },
+  { rel: `${MODEL}/tokenizer_config.json`, url: `${HF}/tokenizer_config.json`, size: 113, sha256: "be1cb066d6ef6b074b3f15e6a6dd21ac88ff3cdaedf325f0aaed686c70f75d20" },
+  { rel: `${MODEL}/onnx/model_quantized.onnx`, url: `${HF}/onnx/model_quantized.onnx`, size: 92361116, sha256: "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478" },
+  // Voices.
+  { rel: "voices/af_heart.bin", url: `${HF}/voices/af_heart.bin`, size: 522240, sha256: "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b" },
+  { rel: "voices/am_michael.bin", url: `${HF}/voices/am_michael.bin`, size: 522240, sha256: "1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed09bc9e1b1225eb95ba1" },
+  { rel: "voices/bf_emma.bin", url: `${HF}/voices/bf_emma.bin`, size: 522240, sha256: "669fe0647f9dd04fcab92f1439a40eeb4c8b4ab1f82e4996fe3d918ce4a63b73" },
+  { rel: "voices/bm_george.bin", url: `${HF}/voices/bm_george.bin`, size: 522240, sha256: "c4b235a4c1f2cd3b939fed08b899ce9385638b763f7b73a59616c4fc9bd6c9bc" },
+  // Licence texts, kept next to the files they cover.
+  { rel: "licenses/kokoro-js-LICENSE.txt", url: `${NPM}/kokoro-js@1.2.1/LICENSE`, size: 11357, sha256: "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4" },
+  { rel: "licenses/phonemizer-LICENSE.txt", url: `${NPM}/phonemizer@1.2.1/LICENSE`, size: 11357, sha256: "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4" },
+  { rel: "licenses/transformers-LICENSE.txt", url: `${NPM}/@huggingface/transformers@3.5.1/LICENSE`, size: 11358, sha256: "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30" },
+  { rel: `${MODEL}/README.md`, url: `${HF}/README.md`, size: 10627, sha256: "b8fd888b4782f4d4ae85e2f1587cafd727037f4f138f72429ef1bd5908c0e9d8" }
+];
+var VOICE_DOWNLOAD_BYTES = VOICE_FILES.reduce((a2, f) => a2 + f.size, 0);
+var VOICE_DOWNLOAD = {
+  name: "Voiceover (Kokoro-82M text-to-speech; speaks the walkthrough reel on this computer)",
+  size: `about ${Math.round(VOICE_DOWNLOAD_BYTES / 1e6)} MB`,
+  from: "huggingface.co (model and voices), cdn.jsdelivr.net (speech runtime from npm)"
+};
+function voiceBaseDir() {
+  return path23.join(cacheDir(), "voice");
+}
+function voiceDir() {
+  return path23.join(voiceBaseDir(), VOICE_VERSION);
+}
+function voiceInstalled() {
+  const dir = voiceDir();
+  try {
+    const m = JSON.parse(fs16.readFileSync(path23.join(dir, "verified.json"), "utf8"));
+    if (m.version !== VOICE_VERSION) return void 0;
+    for (const f of VOICE_FILES) if (m.files[f.rel] !== f.size || fs16.statSync(path23.join(dir, f.rel)).size !== f.size) return void 0;
+    return dir;
+  } catch {
+    return void 0;
+  }
+}
+async function downloadOne(f, dest, fetchFn) {
+  const res = await fetchFn(f.url);
+  if (!res.ok || !res.body) throw new Error(`${path23.basename(f.rel)}: download failed (HTTP ${res.status})`);
+  fs16.mkdirSync(path23.dirname(dest), { recursive: true });
+  const hash2 = createHash3("sha256");
+  const fd = fs16.openSync(dest, "wx");
+  let n = 0;
+  try {
+    for await (const chunk of res.body) {
+      n += chunk.length;
+      if (n > f.size) throw new Error(`${path23.basename(f.rel)} is larger than expected; not installed.`);
+      hash2.update(chunk);
+      fs16.writeSync(fd, chunk);
+    }
+  } finally {
+    fs16.closeSync(fd);
+  }
+  if (n !== f.size) throw new Error(`${path23.basename(f.rel)} download was incomplete (${n} of ${f.size} bytes). Run setup again.`);
+  if (hash2.digest("hex") !== f.sha256) throw new Error(`${path23.basename(f.rel)} does not match the expected checksum; not installed.`);
+}
+async function installVoice(log = () => void 0, fetchFn = (u) => fetch(u)) {
+  const done = voiceInstalled();
+  if (done) return done;
+  const base = voiceBaseDir();
+  fs16.mkdirSync(base, { recursive: true });
+  for (const name of fs16.readdirSync(base)) if (name !== VOICE_VERSION) fs16.rmSync(path23.join(base, name), { recursive: true, force: true });
+  const tmp = fs16.mkdtempSync(path23.join(base, ".partial-"));
+  try {
+    let got = 0;
+    for (const f of VOICE_FILES) {
+      log(`Downloading voice: ${path23.basename(f.rel)} (${(f.size / 1e6).toFixed(1)} MB)\u2026`);
+      await downloadOne(f, path23.join(tmp, f.rel), fetchFn);
+      got += f.size;
+      log(`Voice download: ${Math.round(got / VOICE_DOWNLOAD_BYTES * 100)}%`);
+    }
+    const dir = voiceDir();
+    fs16.rmSync(dir, { recursive: true, force: true });
+    fs16.renameSync(tmp, dir);
+    const marker = { version: VOICE_VERSION, files: Object.fromEntries(VOICE_FILES.map((f) => [f.rel, f.size])) };
+    const markerTmp = path23.join(dir, `verified.json.${process.pid}.tmp`);
+    fs16.writeFileSync(markerTmp, JSON.stringify(marker, null, 1));
+    fs16.renameSync(markerTmp, path23.join(dir, "verified.json"));
+    return dir;
+  } finally {
+    fs16.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+// packages/renderer/src/node/voice.ts
+var VOICE_PREFIX = "/voice/";
+var PAGE = `<!doctype html><html><head><meta charset="utf-8"><title>ShipShow voice</title>
+<script type="importmap">${JSON.stringify({
+  imports: {
+    "@huggingface/transformers": `${VOICE_PREFIX}js/transformers.min.js`,
+    phonemizer: `${VOICE_PREFIX}js/phonemizer.js`,
+    "fs/promises": `${VOICE_PREFIX}shim/fs.js`,
+    path: `${VOICE_PREFIX}shim/path.js`
+  }
+})}</script>
+<script type="module">
+import { env } from '@huggingface/transformers';
+env.allowRemoteModels = false;
+env.allowLocalModels = true;
+env.localModelPath = location.origin + '${VOICE_PREFIX}models/';
+env.useBrowserCache = false;
+env.backends.onnx.wasm.wasmPaths = location.origin + '${VOICE_PREFIX}ort/';const { KokoroTTS } = await import('${VOICE_PREFIX}js/kokoro.js');
+let tts;
+const b64 = (f32) => {
+  const u8 = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength);
+  let s = '';
+  for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(s);
+};
+window.shipshowVoice = {
+  async load() {
+    tts ??= await KokoroTTS.from_pretrained('${VOICE_MODEL_ID}', { dtype: 'q8', device: 'wasm' });
+    return { threads: env.backends.onnx.wasm.numThreads ?? null, isolated: self.crossOriginIsolated };
+  },
+  async speak(text, voice) {
+    const a = await tts.generate(text, { voice, speed: 1 });
+    return { rate: a.sampling_rate, data: b64(a.audio) };
+  },
+};
+</script></head><body></body></html>`;
+var SHIMS = {
+  "/shim/fs.js": `export default { async readFile(p) { const r = await fetch(p); if (!r.ok) throw new Error('voice file missing: ' + p); return { buffer: await r.arrayBuffer() }; } };
+`,
+  "/shim/path.js": `export default { resolve(...parts) { return '${VOICE_PREFIX}voices/' + String(parts[parts.length - 1]).split('/').pop(); } };
+`
+};
+function voiceMount(dir) {
+  return { prefix: VOICE_PREFIX, dir, files: { "/page.html": PAGE, ...SHIMS } };
+}
+async function speakLines(browser, server, voice, texts, log = () => void 0) {
+  const page = await browser.newPage();
+  const errors = [];
+  const blocked = [];
+  page.on("pageerror", (e) => errors.push(e instanceof Error ? e.message : String(e)));
+  await page.setRequestInterception(true);
+  page.on("request", (r) => {
+    const u = r.url();
+    if (u.startsWith(`${server.url}/`) || u.startsWith("data:") || u.startsWith("blob:")) void r.continue();
+    else {
+      blocked.push(u);
+      void r.abort();
+    }
+  });
+  const fail = (what, e) => new Error(`Voiceover failed (${what}): ${e?.message ?? String(e)}${errors.length ? ` (${errors.join("; ")})` : ""}${blocked.length ? ` (blocked: ${blocked.slice(0, 3).join(", ")})` : ""}`);
+  try {
+    await page.goto(`${server.url}${VOICE_PREFIX}page.html`, { waitUntil: "load" });
+    try {
+      await page.waitForFunction("!!window.shipshowVoice", { timeout: 3e4 });
+      const info = await page.evaluate(() => window.shipshowVoice.load());
+      log(`Voiceover: model loaded (${info.threads ?? 1} threads)`);
+    } catch (e) {
+      throw fail("loading the voice model", e);
+    }
+    const out = [];
+    for (const [i, text2] of texts.entries()) {
+      log(`Voiceover: line ${i + 1} of ${texts.length}`);
+      let r;
+      try {
+        r = await page.evaluate((t2, v2) => window.shipshowVoice.speak(t2, v2), text2, voice);
+      } catch (e) {
+        throw fail(`line ${i + 1}`, e);
+      }
+      const raw = new Float32Array(new Uint8Array(Buffer.from(r.data, "base64")).buffer);
+      const samples = normalizeVoice(resample(trimSilence(raw, r.rate), r.rate, SAMPLE_RATE));
+      if (samples.length === 0) throw new Error(`Voiceover failed: line ${i + 1} came out silent.`);
+      out.push({ samples, seconds: samples.length / SAMPLE_RATE });
+    }
+    if (blocked.length) throw fail("the page tried to use the network", new Error("blocked"));
+    return out;
+  } finally {
+    await page.close().catch(() => void 0);
+  }
 }
 
 // packages/renderer/src/node/render.ts
@@ -101000,13 +101688,13 @@ var SetupNeededError = class extends Error {
   status;
 };
 function webDir() {
-  const here = path22.dirname(fileURLToPath2(import.meta.url));
+  const here = path24.dirname(fileURLToPath2(import.meta.url));
   const candidates = [
     process.env.SHIPSHOW_WEB_DIR,
-    path22.join(here, "web"),
-    path22.resolve(here, "../../dist/web")
+    path24.join(here, "web"),
+    path24.resolve(here, "../../dist/web")
   ].filter((p) => !!p);
-  const found = candidates.find((p) => fs16.existsSync(path22.join(p, "index.html")));
+  const found = candidates.find((p) => fs17.existsSync(path24.join(p, "index.html")));
   if (!found) throw new Error(`Renderer page not found (looked in ${candidates.join(", ")}). Run "npm run build:web".`);
   return found;
 }
@@ -101014,15 +101702,15 @@ function slug(name) {
   return name.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "project";
 }
 function outputBase(sb) {
-  return sb.input.kind === "image" ? path22.join(os12.homedir(), "ShipShow") : path22.join(sb.input.root, "shipshow-output");
+  return sb.input.kind === "image" ? path24.join(os12.homedir(), "ShipShow") : path24.join(sb.input.root, "shipshow-output");
 }
 function nextOutputDir(base, name, date5 = /* @__PURE__ */ new Date()) {
   const day = date5.toISOString().slice(0, 10);
   const stem = `${slug(name)}-${day}`;
-  if (!fs16.existsSync(path22.join(base, stem))) return path22.join(base, stem);
+  if (!fs17.existsSync(path24.join(base, stem))) return path24.join(base, stem);
   for (let v2 = 2; ; v2++) {
-    const p = path22.join(base, `${stem}-v${v2}`);
-    if (!fs16.existsSync(p)) return p;
+    const p = path24.join(base, `${stem}-v${v2}`);
+    if (!fs17.existsSync(p)) return p;
   }
 }
 var FILE_NAMES = {
@@ -101043,7 +101731,7 @@ async function renderStoryboard(raw, opts = {}) {
   const root = sb.input.root;
   let rootIsDir = false;
   try {
-    rootIsDir = path22.isAbsolute(root) && fs16.statSync(root).isDirectory();
+    rootIsDir = path24.isAbsolute(root) && fs17.statSync(root).isDirectory();
   } catch {
   }
   if (!rootIsDir) throw new StoryboardError([`input.root must be the absolute path of an existing folder (got "${root}")`], v2.warnings);
@@ -101073,12 +101761,17 @@ async function renderStoryboard(raw, opts = {}) {
   try {
     out = prepareOutputDir(sb, opts.outputDir);
     const outputDir = out.dir;
-    const sbFile = path22.join(outputDir, "storyboard.json");
+    const sbFile = path24.join(outputDir, "storyboard.json");
     writeFileSafe(sbFile, `${JSON.stringify(sb, null, 2)}
 `);
     files.push({ path: sbFile, kind: "storyboard" });
-    tmpAudio = fs16.mkdtempSync(path22.join(os12.tmpdir(), "shipshow-audio-"));
-    const srv = await startServer(webDir());
+    tmpAudio = fs17.mkdtempSync(path24.join(os12.tmpdir(), "shipshow-audio-"));
+    const list = compositionsFor(sb).filter((c) => !opts.only || opts.only.includes(c));
+    const voiceFolder = sb.voiceover && list.includes("walkthrough") ? voiceInstalled() : void 0;
+    if (sb.voiceover && list.includes("walkthrough") && !voiceFolder) {
+      warnings.push(`The storyboard has a voiceover, but the voice component is not installed, so the walkthrough has music only. To add it: ask the user, call setup with voice: true (${VOICE_DOWNLOAD.size}), then render again.`);
+    }
+    const srv = await startServer(webDir(), voiceFolder ? voiceMount(voiceFolder) : void 0);
     server = srv;
     const payloadBase = {
       storyboard: sb,
@@ -101086,69 +101779,104 @@ async function renderStoryboard(raw, opts = {}) {
       ...logoFile ? { logo: srv.assetUrl(logoFile) } : {}
     };
     session = await openBrowser(chrome2, false, workers);
-    const list = compositionsFor(sb).filter((c) => !opts.only || opts.only.includes(c));
+    const withGpuFallback = async (run) => {
+      try {
+        return await run(session);
+      } catch (e) {
+        if (session.software || !/WebGL|context|GPU/i.test(e.message)) throw e;
+        warnings.push("Hardware WebGL failed; rendering with software WebGL (slower).");
+        await session.close();
+        session = void 0;
+        session = await openBrowser(chrome2, true, workers);
+        return run(session);
+      }
+    };
+    const spoken = voiceFolder && sb.voiceover ? await speakLines(session.browsers[0], srv, sb.voiceover.voice, sb.voiceover.lines.map((l) => l.text), log) : void 0;
+    if (spoken) {
+      const seconds = planComposition(sb, "walkthrough", spoken.map((s) => s.seconds)).duration;
+      if (seconds > VOICE_LIMITS.maxReelSeconds) {
+        const longest = spoken.map((s, i) => [s.seconds, i]).sort((a2, b2) => b2[0] - a2[0]).slice(0, 3).map(([s, i]) => `lines[${i}] ${s.toFixed(1)} s`);
+        throw new StoryboardError([`voiceover: spoken, the walkthrough would last ${seconds.toFixed(1)} s (max ${VOICE_LIMITS.maxReelSeconds} s). Shorten the longest lines (${longest.join(", ")}) or drop some.`], warnings);
+      }
+    }
     for (const id of list) {
-      const plan = planComposition(sb, id);
-      const outFile = path22.join(outputDir, FILE_NAMES[id](sb));
-      const payload = { ...payloadBase, composition: id };
-      const progress = (d, t2) => log(`${path22.basename(outFile)}: ${Math.round(d / t2 * 100)}%`);
+      const voice = id === "walkthrough" && spoken ? spoken.map((s) => s.seconds) : void 0;
+      const plan = planComposition(sb, id, voice);
+      const outFile = path24.join(outputDir, FILE_NAMES[id](sb));
+      const payload = { ...payloadBase, composition: id, ...voice ? { voice } : {} };
+      const progress = (d, t2) => log(`${path24.basename(outFile)}: ${Math.round(d / t2 * 100)}%`);
       let audioWav;
-      if (id !== "image" && sb.style.music) {
-        audioWav = path22.join(tmpAudio, `${id}.wav`);
-        fs16.writeFileSync(audioWav, toWav(synthesize(theme.mood, plan.duration, { fadeOut: id === "post" ? 0.8 : 1.5 })));
+      const cues = spoken && plan.voice ? plan.voice : void 0;
+      if (id !== "image" && (sb.style.music || cues)) {
+        audioWav = path24.join(tmpAudio, `${id}.wav`);
+        const music = sb.style.music ? synthesize(theme.mood, plan.duration, { fadeOut: id === "post" ? 0.8 : 1.5 }) : void 0;
+        const track = cues && spoken ? mixVoiceover(music, plan.duration, cues.map((c) => ({ start: c.start, samples: spoken[c.line].samples }))) : music;
+        fs17.writeFileSync(audioWav, toWav(track));
       }
       const run = (s) => id === "image" ? renderStill({ session: s, server: srv, plan, payload, outFile, onProgress: progress }) : renderVideo({ session: s, server: srv, ffmpeg, plan, payload, outFile, workers, onProgress: progress, ...audioWav ? { audioWav } : {} });
-      let info;
-      try {
-        info = await run(session);
-      } catch (e) {
-        if (!session.software && /WebGL|context|GPU/i.test(e.message)) {
-          warnings.push("Hardware WebGL failed; rendering with software WebGL (slower).");
-          await session.close();
-          session = void 0;
-          session = await openBrowser(chrome2, true, workers);
-          info = await run(session);
-        } else throw e;
-      }
+      const info = await withGpuFallback(run);
       info.notes.forEach((n) => notes.add(n));
       gpu ??= info.gpu;
       files.push({ path: outFile, kind: id, width: plan.framing.width, height: plan.framing.height, ...id === "image" ? {} : { seconds: plan.duration } });
+      if (cues && sb.voiceover) {
+        const lines = sb.voiceover.lines;
+        const srt = outFile.replace(/\.mp4$/, ".srt");
+        writeFileSafe(srt, toSrt(cues.map((c) => ({ start: c.start, end: Math.min(c.end + 0.2, c.slotEnd), text: lines[c.line].text }))));
+        files.push({ path: srt, kind: "subtitles" });
+      }
+    }
+    if (sb.outputs.carousel && (!opts.only || opts.only.includes("carousel"))) {
+      const plan = planComposition(sb, "image");
+      const cover = await withGpuFallback((s) => stillPng({ session: s, server: srv, plan, payload: { ...payloadBase, composition: "image", variant: "cover" } }));
+      cover.info.notes.forEach((n) => notes.add(n));
+      gpu ??= cover.info.gpu;
+      const c = await renderCarousel({
+        session,
+        server: srv,
+        outputDir,
+        payload: payloadBase,
+        cover: cover.png,
+        onProgress: (d, t2) => log(`carousel: ${Math.round(d / t2 * 100)}%`)
+      });
+      warnings.push(...c.warnings);
+      for (const f of c.slides) files.push({ path: f, kind: "carousel-slide", width: CAROUSEL_SIZE.width, height: CAROUSEL_SIZE.height });
+      files.push({ path: c.pdf, kind: "carousel-pdf", width: CAROUSEL_SIZE.width, height: CAROUSEL_SIZE.height, pages: c.slides.length });
     }
   } catch (e) {
     await session?.close().catch(() => void 0);
     session = void 0;
-    if (out?.created) fs16.rmSync(out.dir, { recursive: true, force: true });
+    if (out?.created) fs17.rmSync(out.dir, { recursive: true, force: true });
     throw e;
   } finally {
     await session?.close();
     await server?.close();
-    if (tmpAudio) fs16.rmSync(tmpAudio, { recursive: true, force: true });
+    if (tmpAudio) fs17.rmSync(tmpAudio, { recursive: true, force: true });
   }
   return { outputDir: out.dir, files, warnings, notes: [...notes], renderSeconds: Math.round((Date.now() - started) / 100) / 10, ...gpu ? { gpu } : {} };
 }
 function prepareOutputDir(sb, override) {
   if (override) {
-    const dir2 = path22.resolve(override);
-    const created = !fs16.existsSync(dir2);
-    fs16.mkdirSync(dir2, { recursive: true });
-    return { dir: fs16.realpathSync.native(dir2), created };
+    const dir2 = path24.resolve(override);
+    const created = !fs17.existsSync(dir2);
+    fs17.mkdirSync(dir2, { recursive: true });
+    return { dir: fs17.realpathSync.native(dir2), created };
   }
   let base;
   if (sb.input.kind === "image") {
     const home = outputBase(sb);
-    fs16.mkdirSync(home, { recursive: true });
-    base = fs16.realpathSync.native(home);
+    fs17.mkdirSync(home, { recursive: true });
+    base = fs17.realpathSync.native(home);
   } else {
     base = makeDirInside(sb.input.root, "shipshow-output");
   }
   const dir = nextOutputDir(base, sb.project.name);
-  fs16.mkdirSync(dir);
+  fs17.mkdirSync(dir);
   return { dir, created: true };
 }
 
 // packages/renderer/src/node/capture.ts
-import fs17 from "node:fs";
-import path23 from "node:path";
+import fs18 from "node:fs";
+import path25 from "node:path";
 var CaptureError = class extends Error {
 };
 var MAX_PAGES = 6;
@@ -101268,8 +101996,8 @@ function guardScript(allowExternal) {
 }
 async function captureScreenshots(opts) {
   const started = Date.now();
-  const root = path23.resolve(opts.root);
-  if (!fs17.existsSync(root) || !fs17.statSync(root).isDirectory()) throw new CaptureError(`root is not a folder: ${opts.root}`);
+  const root = path25.resolve(opts.root);
+  if (!fs18.existsSync(root) || !fs18.statSync(root).isDirectory()) throw new CaptureError(`root is not a folder: ${opts.root}`);
   const base = checkAppUrl(opts.url);
   const devices = [...new Set(opts.devices?.length ? opts.devices : ["desktop"])];
   const chrome2 = findChrome();
@@ -101414,7 +102142,7 @@ async function captureScreenshots(opts) {
         for (let n = 2; usedNames.has(name); n++) name = stem.replace(/\.png$/, `-${n}.png`);
         try {
           const png = await withTimeout(page.screenshot({ type: "png" }), CALL_TIMEOUT, "Screenshot");
-          writeFileSafe(path23.join(outDir, name), png);
+          writeFileSafe(path25.join(outDir, name), png);
         } catch (e) {
           skipped.push({ url: target.href, reason: `screenshot failed: ${e.message}` });
           continue;
@@ -101435,7 +102163,7 @@ async function captureScreenshots(opts) {
   } finally {
     await session.close();
   }
-  return { shots, skipped, blockedHosts: [...blocked].sort(), outputDir: path23.join(root, "shipshow-output", "screenshots") };
+  return { shots, skipped, blockedHosts: [...blocked].sort(), outputDir: path25.join(root, "shipshow-output", "screenshots") };
 }
 
 // packages/mcp-server/src/handlers.ts
@@ -101444,7 +102172,7 @@ var error62 = (text2) => ({ kind: "text", text: text2, isError: true });
 function handleScan(args) {
   if (!args.path && !args.image) return [error62('Give "path" (a project folder), "image", or both.')];
   try {
-    const result = scanProject(args.path ? path24.resolve(args.path) : void 0, args.image ? { image: path24.resolve(args.image) } : {});
+    const result = scanProject(args.path ? path26.resolve(args.path) : void 0, args.image ? { image: path26.resolve(args.image) } : {});
     return [json2(result)];
   } catch (e) {
     return [error62(e.message)];
@@ -101460,7 +102188,8 @@ function handleListScenes() {
     audiences: AUDIENCE_INFO,
     moods: MOODS,
     icons: ICON_NAMES,
-    limits: LIMITS
+    limits: LIMITS,
+    voiceover: { voices: VOICE_INFO, beats: VOICE_BEATS, lineChars: VOICE_LIMITS.line, maxReelSeconds: VOICE_LIMITS.maxReelSeconds }
   })];
 }
 function handleValidate(args) {
@@ -101473,11 +102202,17 @@ async function handleRender(args, progress) {
     return [json2({
       ok: true,
       outputDir: r.outputDir,
-      files: r.files.map((f) => ({ file: path24.basename(f.path), kind: f.kind, ...f.width ? { size: `${f.width}\xD7${f.height}` } : {}, ...f.seconds ? { seconds: f.seconds } : {} })),
+      files: r.files.map((f) => ({
+        file: path26.relative(r.outputDir, f.path).split(path26.sep).join("/"),
+        kind: f.kind,
+        ...f.width ? { size: `${f.width}\xD7${f.height}` } : {},
+        ...f.seconds ? { seconds: f.seconds } : {},
+        ...f.pages ? { pages: f.pages } : {}
+      })),
       warnings: r.warnings,
       fallbacksUsed: r.notes,
       renderSeconds: r.renderSeconds,
-      next: "Write captions.md with save_captions (outputDir above), then list the files for the user."
+      next: r.files.some((f) => f.kind === "carousel-pdf") ? 'Write captions.md with save_captions (outputDir above; include the "LinkedIn carousel" section), then list the files for the user. Tell them to upload carousel-linkedin.pdf on LinkedIn as a "document" post.' : "Write captions.md with save_captions (outputDir above), then list the files for the user."
     })];
   } catch (e) {
     if (e instanceof StoryboardError) return [error62(`Not rendered. Fix the storyboard and call render again:
@@ -101491,13 +102226,24 @@ ${JSON.stringify({ downloads: e.status.downloads, savedTo: e.status.cacheDir }, 
 }
 async function handleSetup(args, log) {
   const status = toolStatus();
-  if (status.missing.length === 0) return [json2({ ready: true, chrome: status.chrome, ffmpeg: status.ffmpeg })];
+  const voiceReady = !!voiceInstalled();
+  const getVoice = !!args.voice && !voiceReady;
+  const voiceState = voiceReady ? "installed" : `not installed (optional, ${VOICE_DOWNLOAD.size}; only for a voiceover: ask the user, then call setup with voice: true)`;
+  if (status.missing.length === 0 && !getVoice) return [json2({ ready: true, chrome: status.chrome, ffmpeg: status.ffmpeg, voice: voiceState })];
   if (!args.confirm) {
-    return [json2({ ready: false, needsDownload: status.downloads, savedTo: status.cacheDir, howTo: "Ask the user. If they agree, call setup with confirm: true." })];
+    return [json2({
+      ready: false,
+      needsDownload: [...status.downloads, ...getVoice ? [VOICE_DOWNLOAD] : []],
+      savedTo: status.cacheDir,
+      ...args.voice ? {} : { voice: voiceState },
+      howTo: `Ask the user. If they agree, call setup with confirm: true${getVoice ? " and voice: true" : ""}.`
+    })];
   }
   try {
-    const after = await setup(log);
-    return [json2({ ready: after.missing.length === 0, chrome: after.chrome, ffmpeg: after.ffmpeg, stillMissing: after.missing })];
+    const after = status.missing.length > 0 ? await setup(log) : status;
+    if (getVoice) await installVoice(log);
+    const stillMissing = [...after.missing, ...getVoice && !voiceInstalled() ? ["voice"] : []];
+    return [json2({ ready: after.missing.length === 0, chrome: after.chrome, ffmpeg: after.ffmpeg, voice: voiceInstalled() ? "installed" : voiceState, stillMissing })];
   } catch (e) {
     return [error62(`Setup failed: ${e.message}`)];
   }
@@ -101506,20 +102252,20 @@ var VIEWABLE = /* @__PURE__ */ new Set([".png", ".jpg", ".jpeg", ".webp", ".svg"
 var MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
 var MAX_VIEW_BYTES = 4 * 1024 * 1024;
 function handleViewImages(args) {
-  const root = path24.resolve(args.root);
-  if (!fs18.existsSync(root) || !fs18.statSync(root).isDirectory()) return [error62(`root is not a folder: ${args.root}`)];
+  const root = path26.resolve(args.root);
+  if (!fs19.existsSync(root) || !fs19.statSync(root).isDirectory()) return [error62(`root is not a folder: ${args.root}`)];
   let gitignore = "";
   try {
-    gitignore = fs18.readFileSync(path24.join(root, ".gitignore"), "utf8");
+    gitignore = fs19.readFileSync(path26.join(root, ".gitignore"), "utf8");
   } catch {
   }
   const deny = createDenyList(gitignore);
-  const realRoot = fs18.realpathSync.native(root);
+  const realRoot = fs19.realpathSync.native(root);
   const ffmpeg = findFfmpeg();
   const out = [];
   for (const rel of args.paths.slice(0, 8)) {
     const norm = rel.replace(/\\/g, "/");
-    const ext = path24.extname(norm).toLowerCase();
+    const ext = path26.extname(norm).toLowerCase();
     if (!VIEWABLE.has(ext)) {
       out.push(error62(`${rel}: not an image`));
       continue;
@@ -101529,13 +102275,13 @@ function handleViewImages(args) {
       continue;
     }
     const abs = resolveInside(root, norm, deny);
-    if (!abs || !isInside(abs, realRoot) || !fs18.statSync(abs).isFile()) {
+    if (!abs || !isInside(abs, realRoot) || !fs19.statSync(abs).isFile()) {
       out.push(error62(`${rel}: not found inside the project, or private`));
       continue;
     }
-    const size = fs18.statSync(abs).size;
+    const size = fs19.statSync(abs).size;
     if (ext === ".svg") {
-      const svg = fs18.readFileSync(abs, "utf8");
+      const svg = fs19.readFileSync(abs, "utf8");
       out.push({ kind: "text", text: `${rel} (SVG, ${size} bytes; models can't view SVG as an image, here is its start):
 ${svg.slice(0, 1500)}` });
       continue;
@@ -101543,16 +102289,16 @@ ${svg.slice(0, 1500)}` });
     let data;
     let mimeType = MIME[ext] ?? "image/png";
     if (ffmpeg && size > 300 * 1024) {
-      const tmpDir = fs18.mkdtempSync(path24.join(os13.tmpdir(), "shipshow-view-"));
+      const tmpDir = fs19.mkdtempSync(path26.join(os13.tmpdir(), "shipshow-view-"));
       try {
-        const tmp = path24.join(tmpDir, "view.jpg");
-        execFileSync3(ffmpeg, ["-hide_banner", "-loglevel", "error", "-i", abs, "-vf", "scale='min(1280,iw)':-2", "-frames:v", "1", "-q:v", "4", tmp], { windowsHide: true, timeout: 2e4, stdio: "ignore" });
-        data = fs18.readFileSync(tmp);
+        const tmp = path26.join(tmpDir, "view.jpg");
+        execFileSync4(ffmpeg, ["-hide_banner", "-loglevel", "error", "-i", abs, "-vf", "scale='min(1280,iw)':-2", "-frames:v", "1", "-q:v", "4", tmp], { windowsHide: true, timeout: 2e4, stdio: "ignore" });
+        data = fs19.readFileSync(tmp);
         mimeType = "image/jpeg";
       } catch {
         data = void 0;
       } finally {
-        fs18.rmSync(tmpDir, { recursive: true, force: true });
+        fs19.rmSync(tmpDir, { recursive: true, force: true });
       }
     }
     if (!data) {
@@ -101560,7 +102306,7 @@ ${svg.slice(0, 1500)}` });
         out.push(error62(`${rel}: too large to view (${(size / 1024 / 1024).toFixed(1)} MB) and ${ffmpeg ? "FFmpeg could not shrink it" : "FFmpeg is not set up to shrink it"}`));
         continue;
       }
-      data = fs18.readFileSync(abs);
+      data = fs19.readFileSync(abs);
     }
     out.push({ kind: "text", text: `Image: ${rel}` });
     out.push({ kind: "image", data: data.toString("base64"), mimeType, path: rel });
@@ -101593,24 +102339,24 @@ function handleSaveCaptions(args) {
   const notOutput = error62("outputDir must be the folder returned by render (it contains storyboard.json).");
   let dir;
   try {
-    dir = fs18.realpathSync.native(path24.resolve(args.outputDir));
+    dir = fs19.realpathSync.native(path26.resolve(args.outputDir));
   } catch {
     return [notOutput];
   }
   let shipShowHome;
   try {
-    shipShowHome = fs18.realpathSync.native(path24.join(os13.homedir(), "ShipShow"));
+    shipShowHome = fs19.realpathSync.native(path26.join(os13.homedir(), "ShipShow"));
   } catch {
   }
-  const inOutput = dir.split(path24.sep).includes("shipshow-output") || !!shipShowHome && dir !== shipShowHome && isInside(dir, shipShowHome);
+  const inOutput = dir.split(path26.sep).includes("shipshow-output") || !!shipShowHome && dir !== shipShowHome && isInside(dir, shipShowHome);
   let hasStoryboard = false;
   try {
-    hasStoryboard = fs18.lstatSync(path24.join(dir, "storyboard.json")).isFile();
+    hasStoryboard = fs19.lstatSync(path26.join(dir, "storyboard.json")).isFile();
   } catch {
   }
   if (!inOutput || !hasStoryboard) return [notOutput];
   if (args.markdown.trim().length === 0) return [error62("markdown is empty")];
-  const file2 = path24.join(dir, "captions.md");
+  const file2 = path26.join(dir, "captions.md");
   try {
     writeFileSafe(file2, args.markdown.endsWith("\n") ? args.markdown : `${args.markdown}
 `);
@@ -101621,7 +102367,7 @@ function handleSaveCaptions(args) {
 }
 
 // packages/mcp-server/src/index.ts
-var VERSION = "0.1.0";
+var VERSION2 = "0.1.0";
 function toResult(items) {
   return {
     content: items.map((c) => c.kind === "image" ? { type: "image", data: c.data, mimeType: c.mimeType } : { type: "text", text: c.text }),
@@ -101629,12 +102375,12 @@ function toResult(items) {
   };
 }
 function createServer() {
-  const server = new McpServer({ name: "shipshow", version: VERSION }, {
+  const server = new McpServer({ name: "shipshow", version: VERSION2 }, {
     instructions: "ShipShow turns a project folder or an image into 3D social media videos, rendered locally. Follow the ShipShow skill: scan_project \u2192 view_images \u2192 list_scenes \u2192 write a storyboard (every fact needs a source) \u2192 validate_storyboard \u2192 render \u2192 save_captions."
   });
   server.registerTool("scan_project", {
     title: "Scan a project safely",
-    description: "Collect safe signals from a project folder and/or an image: folder tree, manifests (package.json summary etc.), README with line numbers, README code blocks, docs headings, candidate screenshots and logos with sizes, brand colours with their source lines, licence and git facts. Secret files (.env, keys, credentials\u2026) are never opened. Read-only.",
+    description: `Collect safe signals from a project folder and/or an image: folder tree, manifests (package.json summary etc.), README with line numbers, README code blocks, docs headings, candidate screenshots and logos with sizes, brand colours with their source lines, licence, git facts, and release facts for a "what's new" video (newest changelog section with line numbers, latest/previous tag, commit subjects with short hashes). Secret files (.env, keys, credentials\u2026) are never opened. Read-only.`,
     inputSchema: {
       path: external_exports.string().optional().describe("Project folder (absolute or relative to the working directory)."),
       image: external_exports.string().optional().describe("An input image. With only an image, nothing else in its folder is read.")
@@ -101684,7 +102430,7 @@ function createServer() {
   }, async (args) => toResult(handleValidate(args)));
   server.registerTool("render", {
     title: "Render the videos and image",
-    description: "Render a valid storyboard on this computer: post video, 1\u20132 reels and the image, into a new folder <project>/shipshow-output/<name>-<date>[-vN]/ (image-only input: ~/ShipShow/). Takes about 1\u20133 minutes. Returns the output folder and files.",
+    description: "Render a valid storyboard on this computer: post video, 1\u20132 reels, the image and (with outputs.carousel) the LinkedIn carousel (carousel-linkedin.pdf + carousel/slide-NN.png), into a new folder <project>/shipshow-output/<name>-<date>[-vN]/ (image-only input: ~/ShipShow/). Takes about 1\u20133 minutes. Returns the output folder and files.",
     inputSchema: { storyboard },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
   }, async (args, extra) => {
@@ -101707,8 +102453,11 @@ function createServer() {
   }, async (args) => toResult(handleSaveCaptions(args)));
   server.registerTool("setup", {
     title: "One-time renderer setup",
-    description: "Check whether Chrome and FFmpeg are available. With confirm: true, download whatever is missing into ~/.shipshow (the only network use in ShipShow). Always ask the user before confirm: true, and say what will be downloaded and how big it is.",
-    inputSchema: { confirm: external_exports.boolean().optional().describe("true = download now (only after the user agreed).") },
+    description: "Check whether Chrome and FFmpeg are available. With confirm: true, download whatever is missing into ~/.shipshow (the only network use in ShipShow). Always ask the user before confirm: true, and say what will be downloaded and how big it is. The voiceover component is optional: it is only included with voice: true.",
+    inputSchema: {
+      confirm: external_exports.boolean().optional().describe("true = download now (only after the user agreed)."),
+      voice: external_exports.boolean().optional().describe("true = also check/download the optional voiceover component (only after the user agreed to a voiceover and its download).")
+    },
     annotations: { readOnlyHint: false, openWorldHint: true }
   }, async (args) => toResult(await handleSetup(args)));
   return server;

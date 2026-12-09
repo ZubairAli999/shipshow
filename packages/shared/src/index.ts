@@ -6,3 +6,4 @@ export * from './theme.js';
 export * from './timeline.js';
 export * from './validate.js';
 export * from './carousel.js';
+export * from './voice.js';

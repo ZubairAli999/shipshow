@@ -5,12 +5,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  AUDIENCE_INFO, ICON_NAMES, INDUSTRY_INFO, LIMITS, MOODS, PROJECT_TYPES, PURPOSE_INFO, SCENES, TYPE_GROUPS,
+  AUDIENCE_INFO, ICON_NAMES, INDUSTRY_INFO, LIMITS, MOODS, PROJECT_TYPES, PURPOSE_INFO, SCENES, TYPE_GROUPS, VOICE_BEATS, VOICE_INFO, VOICE_LIMITS,
 } from '@shipshow/shared';
 import { createDenyList, resolveInside, scanProject } from '@shipshow/scanner';
 import {
-  CaptureError, SetupNeededError, StoryboardError, captureScreenshots, findFfmpeg, isInside, renderStoryboard, setup, toolStatus, validate, writeFileSafe,
-  type CaptureDevice, type RenderResult,
+  CaptureError, SetupNeededError, StoryboardError, captureScreenshots, findFfmpeg, installVoice, isInside, renderStoryboard, setup, toolStatus, validate,
+  VOICE_DOWNLOAD, voiceInstalled, writeFileSafe, type CaptureDevice, type RenderResult,
 } from '@shipshow/renderer';
 
 export interface TextResult { kind: 'text'; text: string; isError?: boolean }
@@ -41,6 +41,7 @@ export function handleListScenes(): Content[] {
     moods: MOODS,
     icons: ICON_NAMES,
     limits: LIMITS,
+    voiceover: { voices: VOICE_INFO, beats: VOICE_BEATS, lineChars: VOICE_LIMITS.line, maxReelSeconds: VOICE_LIMITS.maxReelSeconds },
   })];
 }
 
@@ -75,15 +76,32 @@ export async function handleRender(args: { storyboard: unknown }, progress?: (ms
   }
 }
 
-export async function handleSetup(args: { confirm?: boolean | undefined }, log?: (m: string) => void): Promise<Content[]> {
+/**
+ * Chrome and FFmpeg are needed; the voice component is optional and only downloaded with voice: true.
+ * Nothing is downloaded without confirm: true.
+ */
+export async function handleSetup(args: { confirm?: boolean | undefined; voice?: boolean | undefined }, log?: (m: string) => void): Promise<Content[]> {
   const status = toolStatus();
-  if (status.missing.length === 0) return [json({ ready: true, chrome: status.chrome, ffmpeg: status.ffmpeg })];
+  const voiceReady = !!voiceInstalled();
+  const getVoice = !!args.voice && !voiceReady;
+  const voiceState = voiceReady
+    ? 'installed'
+    : `not installed (optional, ${VOICE_DOWNLOAD.size}; only for a voiceover: ask the user, then call setup with voice: true)`;
+  if (status.missing.length === 0 && !getVoice) return [json({ ready: true, chrome: status.chrome, ffmpeg: status.ffmpeg, voice: voiceState })];
   if (!args.confirm) {
-    return [json({ ready: false, needsDownload: status.downloads, savedTo: status.cacheDir, howTo: 'Ask the user. If they agree, call setup with confirm: true.' })];
+    return [json({
+      ready: false,
+      needsDownload: [...status.downloads, ...(getVoice ? [VOICE_DOWNLOAD] : [])],
+      savedTo: status.cacheDir,
+      ...(args.voice ? {} : { voice: voiceState }),
+      howTo: `Ask the user. If they agree, call setup with confirm: true${getVoice ? ' and voice: true' : ''}.`,
+    })];
   }
   try {
-    const after = await setup(log);
-    return [json({ ready: after.missing.length === 0, chrome: after.chrome, ffmpeg: after.ffmpeg, stillMissing: after.missing })];
+    const after = status.missing.length > 0 ? await setup(log) : status;
+    if (getVoice) await installVoice(log);
+    const stillMissing = [...after.missing, ...(getVoice && !voiceInstalled() ? ['voice'] : [])];
+    return [json({ ready: after.missing.length === 0, chrome: after.chrome, ffmpeg: after.ffmpeg, voice: voiceInstalled() ? 'installed' : voiceState, stillMissing })];
   } catch (e) {
     return [error(`Setup failed: ${(e as Error).message}`)];
   }

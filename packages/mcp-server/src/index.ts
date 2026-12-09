@@ -107,8 +107,11 @@ export function createServer(): McpServer {
 
   server.registerTool('setup', {
     title: 'One-time renderer setup',
-    description: 'Check whether Chrome and FFmpeg are available. With confirm: true, download whatever is missing into ~/.shipshow (the only network use in ShipShow). Always ask the user before confirm: true, and say what will be downloaded and how big it is.',
-    inputSchema: { confirm: z.boolean().optional().describe('true = download now (only after the user agreed).') },
+    description: 'Check whether Chrome and FFmpeg are available. With confirm: true, download whatever is missing into ~/.shipshow (the only network use in ShipShow). Always ask the user before confirm: true, and say what will be downloaded and how big it is. The voiceover component is optional: it is only included with voice: true.',
+    inputSchema: {
+      confirm: z.boolean().optional().describe('true = download now (only after the user agreed).'),
+      voice: z.boolean().optional().describe('true = also check/download the optional voiceover component (only after the user agreed to a voiceover and its download).'),
+    },
     annotations: { readOnlyHint: false, openWorldHint: true },
   }, async (args) => toResult(await handleSetup(args)));
 

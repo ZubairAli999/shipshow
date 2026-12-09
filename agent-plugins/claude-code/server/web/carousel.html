@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>ShipShow carousel</title>
+<style>
+  @font-face { font-family: Inter; font-weight: 400; src: url(fonts/inter-latin-400-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 500; src: url(fonts/inter-latin-500-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(fonts/inter-latin-600-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 700; src: url(fonts/inter-latin-700-normal.woff2) format('woff2'); }
+  @font-face { font-family: Inter; font-weight: 800; src: url(fonts/inter-latin-800-normal.woff2) format('woff2'); }
+  html, body { margin: 0; padding: 0; width: 1080px; height: 1350px; overflow: hidden; }
+  body { font-family: Inter, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  .nb { white-space: nowrap; }
+  .slide { position: absolute; inset: 0; overflow: hidden; color: var(--text); background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%); }
+  .slide > * { position: absolute; }
+  .glow { border-radius: 50%; pointer-events: none; }
+  .cover-img { inset: 0; width: 1080px; height: 1350px; }
+
+  .header { left: 80px; right: 80px; top: 80px; height: 52px; display: flex; align-items: center; gap: 18px; font-size: 30px; font-weight: 700; }
+  .header-logo { width: 52px; height: 52px; border-radius: 14px; background: #FFFFFF; padding: 6px; object-fit: contain; flex: none; }
+  .header-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+  .header-page { flex: none; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .footer { left: 80px; right: 80px; top: 1222px; height: 48px; display: flex; align-items: center; gap: 28px; }
+  .progress { flex: 1; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; background: var(--tile); }
+  .swipe { flex: none; display: flex; align-items: center; gap: 12px; font-size: 32px; font-weight: 700; color: var(--text); }
+  .swipe svg { width: 34px; height: 34px; }
+  .cover .footer { gap: 24px; }
+  .cover .header-page { font-size: 30px; }
+
+  .content { left: 80px; right: 80px; top: 180px; height: 1002px; display: flex; flex-direction: column; justify-content: center; }
+  .bar { width: 120px; height: 10px; border-radius: 5px; background: var(--tile); margin-bottom: 56px; flex: none; }
+  .hook-text { font-weight: 800; line-height: 1.08; letter-spacing: -0.025em; text-wrap: balance; }
+
+  .tile { flex: none; display: flex; align-items: center; justify-content: center; background: var(--tile); color: var(--tile-text); }
+  .tile svg { width: 56%; height: 56%; }
+  .feature-text { font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin-top: 64px; text-wrap: balance; }
+  .shot-head { display: flex; align-items: center; gap: 32px; flex: none; margin-bottom: 48px; }
+  .shot-head .feature-text { margin-top: 0; flex: 1; min-width: 0; }
+  .shot-wrap { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .shot { max-width: 100%; max-height: 100%; display: block; border-radius: 24px; border: 3px solid var(--card-border); box-shadow: 0 24px 60px rgba(0,0,0,0.28); background: var(--card); }
+  .caption { flex: none; margin-top: 32px; text-wrap: balance; font-size: 40px; font-weight: 500; color: var(--muted); text-align: center; line-height: 1.25; }
+
+  .heading { font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 64px; flex: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 0.45em; }
+  .chip { padding: 0.42em 0.8em; border-radius: 999px; background: var(--card); border: 3px solid var(--card-border); color: var(--text); font-weight: 700; white-space: nowrap; line-height: 1.2; }
+
+  .numbers { display: grid; gap: 32px; }
+  .number { background: var(--card); border: 3px solid var(--card-border); border-radius: 32px; padding: 34px 48px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  .number-value { font-weight: 800; color: var(--accent-text); line-height: 1.05; letter-spacing: -0.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .number-label { margin-top: 14px; font-size: 40px; font-weight: 600; color: var(--muted); line-height: 1.2; }
+
+  .steps { display: flex; flex-direction: column; }
+  .step { display: flex; align-items: center; gap: 36px; position: relative; }
+  .step-dot { flex: none; width: 84px; height: 84px; border-radius: 50%; background: var(--tile); color: var(--tile-text); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 40px; position: relative; z-index: 1; }
+  .step-line { position: absolute; left: 40px; width: 4px; background: var(--card-border); border-radius: 2px; }
+  .step-text { font-weight: 700; line-height: 1.15; min-width: 0; flex: 1; text-wrap: balance; }
+  .steps { position: relative; }
+
+  .cta-content { align-items: center; text-align: center; }
+  .cta-logo { width: 176px; height: 176px; border-radius: 40px; background: #FFFFFF; padding: 18px; object-fit: contain; margin-bottom: 56px; box-shadow: 0 18px 50px rgba(0,0,0,0.3); flex: none; }
+  .cta-name { text-wrap: balance; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; width: 100%; }
+  .cta-pitch { text-wrap: balance; margin-top: 24px; font-weight: 500; color: var(--muted); line-height: 1.25; width: 100%; }
+  .cta-button { margin-top: 72px; padding: 30px 64px; border-radius: 999px; background: var(--button); color: var(--button-text); font-weight: 800; max-width: 100%; line-height: 1.15; box-shadow: 0 18px 50px rgba(0,0,0,0.3); }
+  .cta-link { margin-top: 40px; font-weight: 600; color: var(--text); max-width: 100%; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="carousel.js"></script>
+</body>
+</html>

@@ -5,15 +5,18 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  CAROUSEL_SIZE, compositionsFor, planComposition, resolveTheme, validateStoryboard, type CompositionId, type Storyboard,
+  CAROUSEL_SIZE, compositionsFor, planComposition, resolveTheme, validateStoryboard, VOICE_LIMITS, type CompositionId, type Storyboard,
 } from '@shipshow/shared';
 import { renderCarousel } from './carousel.js';
 import { openBrowser, renderStill, renderVideo, stillPng, type BrowserSession } from './engine.js';
 import { nodeFileChecker } from './files.js';
+import { mixVoiceover, toSrt } from './mix.js';
 import { synthesize, toWav } from './music.js';
 import { makeDirInside, writeFileSafe } from './safe-write.js';
 import { startServer, type PageServer } from './server.js';
 import { toolStatus, type ToolStatus } from './tools.js';
+import { speakLines, voiceMount, type SpokenLine } from './voice.js';
+import { VOICE_DOWNLOAD, voiceInstalled } from './voice-install.js';
 
 export class StoryboardError extends Error {
   constructor(readonly errors: string[], readonly warnings: string[]) {
@@ -31,7 +34,7 @@ export type OutputId = CompositionId | 'carousel';
 
 export interface RenderedFile {
   path: string;
-  kind: CompositionId | 'storyboard' | 'carousel-slide' | 'carousel-pdf';
+  kind: CompositionId | 'storyboard' | 'carousel-slide' | 'carousel-pdf' | 'subtitles';
   width?: number;
   height?: number;
   seconds?: number;
@@ -147,7 +150,13 @@ export async function renderStoryboard(raw: unknown, opts: RenderOptions = {}): 
     files.push({ path: sbFile, kind: 'storyboard' });
 
     tmpAudio = fs.mkdtempSync(path.join(os.tmpdir(), 'shipshow-audio-'));
-    const srv = await startServer(webDir());
+    const list = compositionsFor(sb).filter((c) => !opts.only || opts.only.includes(c));
+    // Voiceover: only in the walkthrough (the post autoplays muted; the teaser stays music only).
+    const voiceFolder = sb.voiceover && list.includes('walkthrough') ? voiceInstalled() : undefined;
+    if (sb.voiceover && list.includes('walkthrough') && !voiceFolder) {
+      warnings.push(`The storyboard has a voiceover, but the voice component is not installed, so the walkthrough has music only. To add it: ask the user, call setup with voice: true (${VOICE_DOWNLOAD.size}), then render again.`);
+    }
+    const srv = await startServer(webDir(), voiceFolder ? voiceMount(voiceFolder) : undefined);
     server = srv;
     const payloadBase = {
       storyboard: sb,
@@ -169,16 +178,32 @@ export async function renderStoryboard(raw: unknown, opts: RenderOptions = {}): 
         return run(session);
       }
     };
-    const list = compositionsFor(sb).filter((c) => !opts.only || opts.only.includes(c));
+    // Speak the lines first: their lengths decide how long each walkthrough beat lasts.
+    const spoken: SpokenLine[] | undefined = voiceFolder && sb.voiceover
+      ? await speakLines(session.browsers[0]!, srv, sb.voiceover.voice, sb.voiceover.lines.map((l) => l.text), log)
+      : undefined;
+    if (spoken) {
+      const seconds = planComposition(sb, 'walkthrough', spoken.map((s) => s.seconds)).duration;
+      if (seconds > VOICE_LIMITS.maxReelSeconds) {
+        const longest = spoken.map((s, i) => [s.seconds, i] as const).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([s, i]) => `lines[${i}] ${s.toFixed(1)} s`);
+        throw new StoryboardError([`voiceover: spoken, the walkthrough would last ${seconds.toFixed(1)} s (max ${VOICE_LIMITS.maxReelSeconds} s). Shorten the longest lines (${longest.join(', ')}) or drop some.`], warnings);
+      }
+    }
     for (const id of list) {
-      const plan = planComposition(sb, id);
+      const voice = id === 'walkthrough' && spoken ? spoken.map((s) => s.seconds) : undefined;
+      const plan = planComposition(sb, id, voice);
       const outFile = path.join(outputDir, FILE_NAMES[id](sb));
-      const payload = { ...payloadBase, composition: id };
+      const payload = { ...payloadBase, composition: id, ...(voice ? { voice } : {}) };
       const progress = (d: number, t: number) => log(`${path.basename(outFile)}: ${Math.round((d / t) * 100)}%`);
       let audioWav: string | undefined;
-      if (id !== 'image' && sb.style.music) {
+      const cues = spoken && plan.voice ? plan.voice : undefined;
+      if (id !== 'image' && (sb.style.music || cues)) {
         audioWav = path.join(tmpAudio, `${id}.wav`);
-        fs.writeFileSync(audioWav, toWav(synthesize(theme.mood, plan.duration, { fadeOut: id === 'post' ? 0.8 : 1.5 })));
+        const music = sb.style.music ? synthesize(theme.mood, plan.duration, { fadeOut: id === 'post' ? 0.8 : 1.5 }) : undefined;
+        const track = cues && spoken
+          ? mixVoiceover(music, plan.duration, cues.map((c) => ({ start: c.start, samples: spoken[c.line]!.samples })))
+          : music!;
+        fs.writeFileSync(audioWav, toWav(track));
       }
       const run = (s: BrowserSession) => (id === 'image'
         ? renderStill({ session: s, server: srv, plan, payload, outFile, onProgress: progress })
@@ -187,6 +212,12 @@ export async function renderStoryboard(raw: unknown, opts: RenderOptions = {}): 
       info.notes.forEach((n) => notes.add(n));
       gpu ??= info.gpu;
       files.push({ path: outFile, kind: id, width: plan.framing.width, height: plan.framing.height, ...(id === 'image' ? {} : { seconds: plan.duration }) });
+      if (cues && sb.voiceover) {
+        const lines = sb.voiceover.lines;
+        const srt = outFile.replace(/\.mp4$/, '.srt');
+        writeFileSafe(srt, toSrt(cues.map((c) => ({ start: c.start, end: Math.min(c.end + 0.2, c.slotEnd), text: lines[c.line]!.text }))));
+        files.push({ path: srt, kind: 'subtitles' });
+      }
     }
 
     if (sb.outputs.carousel && (!opts.only || opts.only.includes('carousel'))) {

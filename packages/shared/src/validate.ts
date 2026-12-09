@@ -3,6 +3,8 @@ import { CTA_PRESETS, typeById } from './labels.js';
 import { SCENES } from './scenes.js';
 import { LIMITS, SUPPORTED_VERSIONS, storyboardSchema, type Storyboard } from './storyboard.js';
 import { resolveTheme } from './theme.js';
+import { planComposition } from './timeline.js';
+import { estimateSpeechSeconds, VOICE_LIMITS } from './voice.js';
 
 export const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.svg'];
 
@@ -57,7 +59,39 @@ export function factFields(sb: Storyboard): string[] {
   if (!CTA_PRESETS.some((p) => p.toLowerCase() === sb.cta.text.toLowerCase())) f.push('cta.text');
   const links = [sb.project.links?.primary, sb.project.links?.repo];
   if (sb.cta.url && !links.includes(sb.cta.url)) f.push('cta.url');
+  sb.voiceover?.lines.forEach((_, i) => f.push(`voiceover.lines[${i}]`));
   return f;
+}
+
+/** Voiceover rules the schema can't express: where each line goes, and that the reel stays short enough. */
+export function voiceoverErrors(sb: Storyboard): string[] {
+  const vo = sb.voiceover;
+  if (!vo) return [];
+  const errors: string[] = [];
+  const n = sb.content.features.length;
+  const seen = new Map<string, number>();
+  vo.lines.forEach((l, i) => {
+    const at = `voiceover.lines[${i}]`;
+    if (l.beat === 'features') {
+      if (l.feature === undefined) errors.push(`${at}.feature: a "features" line needs the feature it talks about (0–${n - 1})`);
+      else if (l.feature >= n) errors.push(`${at}.feature: index ${l.feature} but there are ${n} features (0–${n - 1})`);
+    } else if (l.feature !== undefined) {
+      errors.push(`${at}.feature: only "features" lines have a feature (this line is for "${l.beat}")`);
+    }
+    if (l.beat === 'tech' && sb.content.techStack.length === 0) errors.push(`${at}: a "tech" line needs content.techStack (the walkthrough has no tech beat without it)`);
+    const key = l.beat === 'features' ? `features ${l.feature}` : l.beat;
+    const first = seen.get(key);
+    if (first !== undefined) errors.push(`${at}: lines[${first}] is already spoken in "${key}"; use one line per beat (and one per feature)`);
+    else seen.set(key, i);
+  });
+  if (errors.length > 0) return errors;
+  const est = vo.lines.map((l) => estimateSpeechSeconds(l.text));
+  const seconds = planComposition(sb, 'walkthrough', est).duration;
+  if (seconds > VOICE_LIMITS.maxReelSeconds) {
+    const longest = est.map((s, i) => [s, i] as const).sort((a, b) => b[0] - a[0]).slice(0, 3).map(([, i]) => `lines[${i}]`);
+    errors.push(`voiceover: spoken, the walkthrough would last about ${Math.round(seconds)} s (max ${VOICE_LIMITS.maxReelSeconds} s). Shorten the lines (longest: ${longest.join(', ')}) or drop some.`);
+  }
+  return errors;
 }
 
 /** Sources checked against the project folder: files, and commits of its repository. */
@@ -174,6 +208,8 @@ export function validateStoryboard(raw: unknown, files: FileChecker): Validation
     return sb.content[need] === undefined;
   });
   if (missing.length > 0) warnings.push(`${sb.scene} (${scene.name}) has no ${missing.join(', ')}: its fallback is used (${scene.fallback}).`);
+
+  errors.push(...voiceoverErrors(sb));
 
   // 5. Colours (format is checked by the schema; contrast is fixed automatically).
   warnings.push(...resolveTheme(sb).warnings);
