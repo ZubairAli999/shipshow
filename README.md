@@ -66,22 +66,6 @@ Set `SHIPSHOW_CHROME` or `SHIPSHOW_FFMPEG` to use a specific Chrome or FFmpeg. S
 | `packages/renderer` | 3D scenes (Three.js) and the Chrome + FFmpeg render engine |
 | `packages/mcp-server` | the MCP tools |
 
-## Documents
-
-| Document | Contents |
-|---|---|
-| [docs/USER-GUIDE.md](docs/USER-GUIDE.md) | **how to use ShipShow**: install, first video, changes, tips, problems |
-| [docs/SPEC.md](docs/SPEC.md) | product overview: start here |
-| [docs/PROJECT-TYPES.md](docs/PROJECT-TYPES.md) | 82 project types and how they're detected |
-| [docs/SCENES.md](docs/SCENES.md) | the 16 3D scenes |
-| [docs/OUTPUTS.md](docs/OUTPUTS.md) | formats, timelines, captions |
-| [docs/STORYBOARD.md](docs/STORYBOARD.md) | the agent → renderer contract |
-| [docs/AGENT-WORKFLOW.md](docs/AGENT-WORKFLOW.md) | what the agent does, privacy rules |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | components and tech |
-| [docs/IMPLEMENTATION-PLAN.md](docs/IMPLEMENTATION-PLAN.md) | build phases |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | decisions and open questions |
-| [docs/PHASE0-NOTES.md](docs/PHASE0-NOTES.md) | research: renderer choice, agent formats, licences |
-
 ## License
 
 MIT. See [LICENSE](LICENSE). Bundled fonts, icons and npm packages keep their own open licences: see [assets/](assets/) and `agent-plugins/claude-code/server/licenses/`.
