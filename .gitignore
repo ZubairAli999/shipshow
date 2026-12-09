@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build output (the plugin bundle in agent-plugins/claude-code/server/ IS committed:
+# plugins install without a build step)
+packages/*/dist/
+*.tsbuildinfo
+
+# ShipShow's own render output
+shipshow-output/
+
+# Phase 0 trial code (throwaway, large, has local paths)
+spikes/
+
+# Test and tool leftovers
+coverage/
+*.log
+.vitest/
+
+# Secrets: never commit
+.env
+.env.*
+*.pem
+*.key
+
+# Local editor / OS / Claude Code settings
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
