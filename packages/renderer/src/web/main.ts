@@ -15,6 +15,8 @@ export interface Payload {
   /** URLs served by the local renderer server, in ctx.shots order. */
   shots: string[];
   logo?: string;
+  /** "cover": the image composition as the carousel's first slide (no feature chips; room for the footer). */
+  variant?: 'cover';
 }
 
 export interface LoadResult { notes: string[]; duration: number; width: number; height: number; gpu: string }
@@ -52,7 +54,7 @@ async function load(p: Payload): Promise<LoadResult> {
   const canvas = document.getElementById('gl') as HTMLCanvasElement;
   canvas.width = W;
   canvas.height = H;
-  const stage = new Stage(canvas, plan.framing, theme);
+  const stage = new Stage(canvas, plan.framing, theme, p.variant);
 
   const shots: LoadedImage[] = await Promise.all(p.shots.map(loadImage));
   const logo = p.logo ? await loadImage(p.logo) : undefined;
@@ -77,7 +79,7 @@ async function load(p: Payload): Promise<LoadResult> {
   stage.place(stage.layout.hero, w, h, 0.92);
   stage.shadow.visible = !scene.floating;
 
-  const overlay = new Overlay(host, sb, plan, theme, stage.layout, p.logo);
+  const overlay = new Overlay(host, sb, plan, theme, stage.layout, p.logo, p.variant === 'cover');
   rt = { plan, stage, scene, overlay };
   await stage.renderer.compileAsync(stage.scene, stage.camera);
   seek(plan.heroTime);

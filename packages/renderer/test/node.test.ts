@@ -6,7 +6,7 @@ import { PassThrough } from 'node:stream';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Storyboard } from '@shipshow/shared';
 import {
-  findChrome, findFfmpeg, makeDirInside, nextOutputDir, nodeFileChecker, outputBase, renderStoryboard, searchPath, slug, synthesize, toWav,
+  findChrome, findFfmpeg, makeDirInside, nextOutputDir, nodeFileChecker, outputBase, pdfInfo, renderStoryboard, searchPath, slug, synthesize, toWav,
   validate, writeFileSafe,
 } from '../src/node/index.js';
 import { startServer } from '../src/node/server.js';
@@ -311,8 +311,52 @@ describe('render refusals', () => {
   }, 60000);
 });
 
+describe('pdfInfo', () => {
+  it('counts pages (not the page tree) and reads page sizes', () => {
+    const pdf = Buffer.from('%PDF-1.4\n1 0 obj << /Type /Pages /Kids [2 0 R 3 0 R] /Count 2 >> endobj\n'
+      + '2 0 obj << /Type /Page /MediaBox [0 0 1080 1350] >> endobj\n3 0 obj <</Type/Page/MediaBox[0 0 1080 1350]>> endobj\n', 'latin1');
+    expect(pdfInfo(pdf)).toEqual({ pages: 2, mediaBoxes: [[0, 0, 1080, 1350], [0, 0, 1080, 1350]] });
+  });
+});
+
+const pngSize = (file: string) => {
+  const b = fs.readFileSync(file);
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+};
+
 // Real render: runs only where Chrome and FFmpeg are available (SHIPSHOW_FFMPEG can point to one).
 describe.skipIf(!findChrome() || !findFfmpeg())('render (integration)', () => {
+  it('renders the LinkedIn carousel: slide PNGs and a PDF with one 1080×1350 page per slide', async () => {
+    const out = path.join(dir, 'carousel-out');
+    const sb = storyboard({
+      content: { features: [{ text: 'Fast search', screenshot: 0 }, { text: 'Dark mode' }], techStack: ['TypeScript'] },
+      outputs: { post: '4:5', reels: 1, image: false, carousel: true },
+      sources: { ...storyboard().sources, 'content.techStack': 'README.md' },
+    });
+    const r = await renderStoryboard(sb, { outputDir: out, only: ['carousel'] });
+    const slides = r.files.filter((f) => f.kind === 'carousel-slide');
+    // cover, 2 features, tech, cta
+    expect(slides.map((f) => path.relative(out, f.path).split(path.sep).join('/'))).toEqual(
+      ['carousel/slide-01.png', 'carousel/slide-02.png', 'carousel/slide-03.png', 'carousel/slide-04.png', 'carousel/slide-05.png']);
+    for (const s of slides) expect(pngSize(s.path)).toEqual({ w: 1080, h: 1350 });
+    const pdf = r.files.find((f) => f.kind === 'carousel-pdf');
+    expect(pdf && path.basename(pdf.path)).toBe('carousel-linkedin.pdf');
+    const info = pdfInfo(fs.readFileSync(pdf!.path));
+    expect(info.pages).toBe(5);
+    expect(info.mediaBoxes).toHaveLength(5);
+    for (const box of info.mediaBoxes) expect(box).toEqual([0, 0, 1080, 1350]);
+    expect(pdf!.pages).toBe(5);
+    expect(r.files.some((f) => f.kind === 'image' || f.kind === 'post')).toBe(false);
+    expect(r.warnings.filter((w) => w.startsWith('Carousel'))).toEqual([]);
+  }, 120000);
+
+  it('renders no carousel unless the storyboard asks for one', async () => {
+    const out = path.join(dir, 'no-carousel-out');
+    const r = await renderStoryboard(storyboard(), { outputDir: out, only: ['carousel'] });
+    expect(r.files.map((f) => f.kind)).toEqual(['storyboard']);
+    expect(fs.existsSync(path.join(out, 'carousel'))).toBe(false);
+  }, 60000);
+
   it('renders the image', async () => {
     const out = path.join(dir, 'render-out');
     const r = await renderStoryboard(storyboard(), { outputDir: out, only: ['image'] });

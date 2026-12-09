@@ -58,7 +58,19 @@ await esbuild.build({
   outfile: path.join(out, 'app.js'),
   logLevel: 'warning',
 });
+// The carousel page (2D slides, no Three.js).
+await esbuild.build({
+  entryPoints: [r('packages/renderer/src/web/carousel.ts')],
+  bundle: true,
+  format: 'iife',
+  target: 'chrome120',
+  minify: true,
+  legalComments: 'eof',
+  outfile: path.join(out, 'carousel.js'),
+  logLevel: 'warning',
+});
 fs.copyFileSync(r('packages/renderer/src/web/page.html'), path.join(out, 'index.html'));
+fs.copyFileSync(r('packages/renderer/src/web/carousel.html'), path.join(out, 'carousel.html'));
 for (const f of fs.readdirSync(r('assets/fonts')).filter((f) => f.endsWith('.woff2'))) {
   fs.copyFileSync(r('assets/fonts', f), path.join(out, 'fonts', f));
 }

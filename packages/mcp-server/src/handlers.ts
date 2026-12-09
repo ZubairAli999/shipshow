@@ -55,11 +55,16 @@ export async function handleRender(args: { storyboard: unknown }, progress?: (ms
     return [json({
       ok: true,
       outputDir: r.outputDir,
-      files: r.files.map((f) => ({ file: path.basename(f.path), kind: f.kind, ...(f.width ? { size: `${f.width}×${f.height}` } : {}), ...(f.seconds ? { seconds: f.seconds } : {}) })),
+      files: r.files.map((f) => ({
+        file: path.relative(r.outputDir, f.path).split(path.sep).join('/'), kind: f.kind,
+        ...(f.width ? { size: `${f.width}×${f.height}` } : {}), ...(f.seconds ? { seconds: f.seconds } : {}), ...(f.pages ? { pages: f.pages } : {}),
+      })),
       warnings: r.warnings,
       fallbacksUsed: r.notes,
       renderSeconds: r.renderSeconds,
-      next: 'Write captions.md with save_captions (outputDir above), then list the files for the user.',
+      next: r.files.some((f) => f.kind === 'carousel-pdf')
+        ? 'Write captions.md with save_captions (outputDir above; include the "LinkedIn carousel" section), then list the files for the user. Tell them to upload carousel-linkedin.pdf on LinkedIn as a "document" post.'
+        : 'Write captions.md with save_captions (outputDir above), then list the files for the user.',
     })];
   } catch (e) {
     if (e instanceof StoryboardError) return [error(`Not rendered. Fix the storyboard and call render again:\n- ${e.errors.join('\n- ')}`)];

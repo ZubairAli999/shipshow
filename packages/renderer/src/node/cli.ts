@@ -1,8 +1,7 @@
-// Development CLI: shipshow-render storyboard.json [--out ./out] [--only post,image] [--setup]
+// Development CLI: shipshow-render storyboard.json [--out ./out] [--only post,image,carousel] [--setup]
 import fs from 'node:fs';
 import path from 'node:path';
-import type { CompositionId } from '@shipshow/shared';
-import { SetupNeededError, StoryboardError, renderStoryboard, setup } from './index.js';
+import { SetupNeededError, StoryboardError, renderStoryboard, setup, type OutputId } from './index.js';
 
 async function main(argv: string[]): Promise<number> {
   const args = [...argv];
@@ -19,11 +18,11 @@ async function main(argv: string[]): Promise<number> {
     return 0;
   }
   const out = flag('--out');
-  const only = flag('--only')?.split(',') as CompositionId[] | undefined;
+  const only = flag('--only')?.split(',') as OutputId[] | undefined;
   const workers = flag('--workers');
   const file = args[0];
   if (!file) {
-    console.error('Usage: shipshow-render <storyboard.json> [--out <folder>] [--only post,walkthrough,teaser,image] [--workers n]\n       shipshow-render --setup');
+    console.error('Usage: shipshow-render <storyboard.json> [--out <folder>] [--only post,walkthrough,teaser,image,carousel] [--workers n]\n       shipshow-render --setup');
     return 2;
   }
   const raw: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));

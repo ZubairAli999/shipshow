@@ -72,7 +72,9 @@ export const storyboardSchema = z.strictObject({
     post: z.enum(['4:5', '1:1']).default('4:5'),
     reels: z.union([z.literal(1), z.literal(2)]).default(2),
     image: z.boolean().default(true),
-  }).default({ post: '4:5', reels: 2, image: true }),
+    /** LinkedIn carousel: carousel/slide-NN.png and carousel-linkedin.pdf (4:5 slides). */
+    carousel: z.boolean().default(false),
+  }).default({ post: '4:5', reels: 2, image: true, carousel: false }),
   /** Where each fact came from: "README.md#L12", "package.json#name", "image", or "user". */
   sources: z.record(z.string(), z.string().min(1)),
   /** Field paths the user wrote or chose themselves, e.g. "scene" or "project.pitch". */

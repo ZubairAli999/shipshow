@@ -45,7 +45,7 @@ export class Overlay {
   private readonly chips: HTMLElement;
   private readonly glows: HTMLElement[] = [];
 
-  constructor(host: HTMLElement, private readonly sb: Storyboard, private readonly plan: CompositionPlan, theme: Theme, private readonly layout: Layout, logoUrl?: string) {
+  constructor(host: HTMLElement, private readonly sb: Storyboard, private readonly plan: CompositionPlan, theme: Theme, private readonly layout: Layout, logoUrl?: string, noChips = false) {
     const f = plan.framing;
     document.body.style.background = `linear-gradient(180deg, ${theme.bgTop} 0%, ${theme.bgBottom} 100%)`;
     const st = document.documentElement.style;
@@ -131,7 +131,7 @@ export class Overlay {
 
     this.chips = el('div', 'chips', this.root);
     place(this.chips, layout.cards);
-    if (f.kind === 'image') {
+    if (f.kind === 'image' && !noChips) {
       for (const feat of sb.content.features.slice(0, 3)) {
         const chip = el('div', 'chip', this.chips);
         const ic = el('span', 'chip-icon', chip);

@@ -43,6 +43,13 @@ export function darkenUntil(bg: string, fg: string, min: number): string {
   return out;
 }
 
+/** Lighten `fg` step by step until it reaches `min` contrast on `bg` (for coloured text on dark backgrounds). */
+export function lightenUntil(fg: string, bg: string, min: number): string {
+  let out = fg;
+  for (let i = 0; i < 40 && contrast(out, bg) < min; i++) out = shade(out, 0.08);
+  return out;
+}
+
 /** Black or white, whichever reads better on `bg`. */
 export function readableOn(bg: string): string {
   return contrast(bg, '#FFFFFF') >= contrast(bg, '#0B0F14') ? '#FFFFFF' : '#0B0F14';

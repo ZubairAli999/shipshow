@@ -1,4 +1,4 @@
-// Development: bundle the renderer CLI and run it. Usage: npm run render -- <storyboard.json> [--out dir] [--only post,image]
+// Development: bundle the renderer CLI and run it. Usage: npm run render -- <storyboard.json> [--out dir] [--only post,image,carousel]
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
