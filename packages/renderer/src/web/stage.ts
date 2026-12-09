@@ -8,8 +8,12 @@ export interface Rect { x: number; y: number; w: number; h: number }
 export interface Layout { title: Rect; hero: Rect; cards: Rect; center: Rect }
 
 /** Screen areas per framing. Reels keep text and the object inside the safe zones (docs/OUTPUTS.md §3). */
-export function layoutFor(f: Framing): Layout {
+export function layoutFor(f: Framing, variant?: 'cover'): Layout {
   const W = f.width, H = f.height;
+  // The carousel cover: the image composition with wider margins and the bottom left for the page footer.
+  if (f.kind === 'image' && variant === 'cover') {
+    return { title: { x: 80, y: 96, w: 920, h: 290 }, hero: { x: 80, y: 410, w: 920, h: 700 }, cards: { x: 80, y: 1150, w: 920, h: 120 }, center: { x: 80, y: 80, w: 920, h: H - 160 } };
+  }
   if (f.kind === 'reel') {
     const x = f.safe.left, w = W - f.safe.left - f.safe.right;
     return { title: { x, y: 290, w, h: 330 }, hero: { x, y: 640, w, h: 690 }, cards: { x, y: 1345, w, h: H - f.safe.bottom - 1345 }, center: { x, y: f.safe.top, w, h: H - f.safe.top - f.safe.bottom } };
@@ -38,7 +42,7 @@ export class Stage {
   private readonly fov = 28;
   private readonly distance = 14;
 
-  constructor(canvas: HTMLCanvasElement, readonly framing: Framing, theme: Theme) {
+  constructor(canvas: HTMLCanvasElement, readonly framing: Framing, theme: Theme, variant?: 'cover') {
     const { width: W, height: H } = framing;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(1);
@@ -64,7 +68,7 @@ export class Stage {
     this.rimLight.position.set(-6, 3, -4);
     this.scene.add(this.rimLight);
 
-    this.layout = layoutFor(framing);
+    this.layout = layoutFor(framing, variant);
     this.anchor.add(this.motion);
     this.scene.add(this.anchor);
 

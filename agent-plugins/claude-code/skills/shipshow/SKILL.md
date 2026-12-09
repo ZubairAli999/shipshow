@@ -1,6 +1,6 @@
 ---
 name: shipshow
-description: Turn a project folder or an image into 3D social media content (a post video, 1–2 vertical reels, an image and captions), rendered locally. Use when the user runs /shipshow, or asks for a promo video, reel, launch post or social media content about their project or an app screenshot.
+description: Turn a project folder or an image into 3D social media content (a post video, 1–2 vertical reels, an image, a LinkedIn carousel PDF and captions), rendered locally. Use when the user runs /shipshow, or asks for a promo video, reel, launch post or social media content about their project or an app screenshot.
 ---
 
 # ShipShow
@@ -72,8 +72,11 @@ Show a short summary and wait for a yes:
 PillPal: cross-platform app (Flutter) · launch · health · customers
 Scene: S2 phones · 4 screenshots (captured from your app) · 3 features · CTA "Try it free"
 Outputs: 4:5 post, 2 reels (walkthrough + teaser), image, captions
+LinkedIn carousel (PDF + slides): yes
 Render? (yes / change something)
 ```
+
+The LinkedIn carousel (`outputs.carousel`) is `yes` by default for the purposes launch, portfolio and update, otherwise `no`; the user can switch it. Its slides show only storyboard content (cover, hook, one slide per feature with its screenshot or icon, tech stack, numbers, flow, CTA).
 
 ### 5. Write the storyboard, validate, render
 Build the storyboard object (format below). Call `validate_storyboard`; fix every error and call it again until `ok` is true. Mention any warnings that matter (fallback used, colours adjusted).
@@ -94,12 +97,14 @@ Write `captions.md` and save it with `save_captions` (`outputDir` from the rende
 | WhatsApp | 1–2 lines | short message + link | none |
 | YouTube Shorts | title ≤ 70 chars + 1–2 line description | the hook as the title | 2–3 |
 
+With a carousel, add a short **LinkedIn carousel** section: 1–2 lines that introduce the PDF, then `Swipe through ↓`.
+
 The first line of each must work alone (the rest hides behind "…more"). Only real facts: the labels are your guesses, so don't state the type or platform ("a cross-platform app", "built with AI") unless the project says so. Include the link (site, store or repo) if there is one; if there is none, write the caption without a link (no placeholder links, and never a `localhost` address). English unless the user asks for another language.
 
 Audience tone: recruiters → professional, skills and impact · customers → friendly, simple, benefits · developers → technical, install command, how it works · investors → bold, concise, problem and vision · public → fun and short.
 
 ### 7. Hand over
-List the files with their full paths (the output folder and each file). Say which fallbacks were used, if any. Remind the user to watch the videos before posting and that they post them themselves.
+List the files with their full paths (the output folder and each file). With a carousel, name `carousel-linkedin.pdf` and tell the user to upload it on LinkedIn as a **document** post (the `carousel/` PNGs are the same slides, e.g. for an Instagram carousel). Say which fallbacks were used, if any. Remind the user to watch the videos before posting and that they post them themselves.
 
 ### 8. Edit loop
 The user can ask for changes in plain words. Change the storyboard and call `render` again; each render goes to a new folder (`-v2`, `-v3`…), so earlier results are kept. Then save captions again if the texts changed.
@@ -111,6 +116,7 @@ The user can ask for changes in plain words. Change the storyboard and call `ren
 | "use the phone scene" | `scene` + `userProvided: ["scene"]` |
 | "no music" | `style.music: false` |
 | "square post" | `outputs.post: "1:1"` |
+| "no carousel" / "add a LinkedIn carousel" | `outputs.carousel: false` / `true` |
 | "more professional" | `labels.audience` and caption tone |
 | "change the title to X" | `project.name` + `userProvided: ["project.name"]` |
 
@@ -143,7 +149,7 @@ Text the user writes themselves needs no file source: add its field path to `use
   },
   "cta": { "text": "Try it free", "url": "https://pillpal.app" },
   "style": { "primary": "#0FA3A3", "accent": "#7BD389", "mood": "calm", "music": true },  // all optional
-  "outputs": { "post": "4:5", "reels": 2, "image": true },
+  "outputs": { "post": "4:5", "reels": 2, "image": true, "carousel": true },  // carousel: LinkedIn PDF + slide PNGs
   "sources": {
     "project.name": "pubspec.yaml#name",
     "project.pitch": "README.md#L3",

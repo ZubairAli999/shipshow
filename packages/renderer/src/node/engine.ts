@@ -51,18 +51,23 @@ export async function openBrowser(chrome: string, software = false, count = 1, e
   return { browsers, software, close };
 }
 
-async function openPage(session: BrowserSession, server: PageServer, payload: unknown, plan: CompositionPlan, index = 0): Promise<{ page: Page; info: PageInfo }> {
+/** A new page that can reach only the local server (rendering never uses the network). Collects page errors. */
+export async function newLocalPage(session: BrowserSession, server: PageServer, index = 0): Promise<{ page: Page; errors: string[] }> {
   const browser = session.browsers[index % session.browsers.length]!;
   const page = await browser.newPage();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e instanceof Error ? e.message : String(e)));
-  // Block anything that is not the local server: rendering never uses the network.
   await page.setRequestInterception(true);
   page.on('request', (r) => {
     const u = r.url();
-    if (u.startsWith(server.url) || u.startsWith('data:') || u.startsWith('blob:')) void r.continue();
+    if (u.startsWith(server.url) || u.startsWith('data:') || u.startsWith('blob:') || u === 'about:blank') void r.continue();
     else void r.abort();
   });
+  return { page, errors };
+}
+
+async function openPage(session: BrowserSession, server: PageServer, payload: unknown, plan: CompositionPlan, index = 0): Promise<{ page: Page; info: PageInfo }> {
+  const { page, errors } = await newLocalPage(session, server, index);
   await page.setViewport({ width: plan.framing.width, height: plan.framing.height, deviceScaleFactor: 1 });
   await page.goto(`${server.url}/index.html`, { waitUntil: 'load' });
   try {
@@ -96,11 +101,19 @@ export interface RenderJob {
   onProgress?: (done: number, total: number) => void;
 }
 
-export async function renderStill(job: Omit<RenderJob, 'ffmpeg' | 'workers' | 'audioWav'>): Promise<PageInfo> {
+/** Renders the hero frame of a composition to PNG bytes (nothing is written). */
+export async function stillPng(job: Pick<RenderJob, 'session' | 'server' | 'plan' | 'payload'>): Promise<{ png: Uint8Array; info: PageInfo }> {
   const { page, info } = await openPage(job.session, job.server, job.payload, job.plan);
-  await page.evaluate((t) => window.shipshow.seek(t), job.plan.heroTime);
-  const png = await page.screenshot({ type: 'png' });
-  await page.close();
+  try {
+    await page.evaluate((t) => window.shipshow.seek(t), job.plan.heroTime);
+    return { png: await page.screenshot({ type: 'png' }), info };
+  } finally {
+    await page.close();
+  }
+}
+
+export async function renderStill(job: Omit<RenderJob, 'ffmpeg' | 'workers' | 'audioWav'>): Promise<PageInfo> {
+  const { png, info } = await stillPng(job);
   writeFileSafe(job.outFile, png);
   job.onProgress?.(1, 1);
   return info;

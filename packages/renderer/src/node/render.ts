@@ -5,9 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  compositionsFor, planComposition, resolveTheme, validateStoryboard, type CompositionId, type Storyboard,
+  CAROUSEL_SIZE, compositionsFor, planComposition, resolveTheme, validateStoryboard, type CompositionId, type Storyboard,
 } from '@shipshow/shared';
-import { openBrowser, renderStill, renderVideo, type BrowserSession } from './engine.js';
+import { renderCarousel } from './carousel.js';
+import { openBrowser, renderStill, renderVideo, stillPng, type BrowserSession } from './engine.js';
 import { nodeFileChecker } from './files.js';
 import { synthesize, toWav } from './music.js';
 import { makeDirInside, writeFileSafe } from './safe-write.js';
@@ -26,7 +27,17 @@ export class SetupNeededError extends Error {
   }
 }
 
-export interface RenderedFile { path: string; kind: CompositionId | 'storyboard'; width?: number; height?: number; seconds?: number }
+export type OutputId = CompositionId | 'carousel';
+
+export interface RenderedFile {
+  path: string;
+  kind: CompositionId | 'storyboard' | 'carousel-slide' | 'carousel-pdf';
+  width?: number;
+  height?: number;
+  seconds?: number;
+  /** PDF pages (carousel-pdf). */
+  pages?: number;
+}
 
 export interface RenderResult {
   outputDir: string;
@@ -41,8 +52,8 @@ export interface RenderOptions {
   /** Override the output folder (otherwise <root>/shipshow-output/<name>-<date>[-vN]). */
   outputDir?: string;
   workers?: number;
-  /** Render only these outputs (for development). */
-  only?: CompositionId[];
+  /** Render only these outputs (for development). The carousel still needs outputs.carousel. */
+  only?: OutputId[];
   onProgress?: (msg: string) => void;
 }
 
@@ -145,6 +156,19 @@ export async function renderStoryboard(raw: unknown, opts: RenderOptions = {}): 
     };
 
     session = await openBrowser(chrome, false, workers);
+    /** Runs a WebGL render; with no usable GPU, falls back to software WebGL once. */
+    const withGpuFallback = async <T>(run: (s: BrowserSession) => Promise<T>): Promise<T> => {
+      try {
+        return await run(session!);
+      } catch (e) {
+        if (session!.software || !/WebGL|context|GPU/i.test((e as Error).message)) throw e;
+        warnings.push('Hardware WebGL failed; rendering with software WebGL (slower).');
+        await session!.close();
+        session = undefined;
+        session = await openBrowser(chrome, true, workers);
+        return run(session);
+      }
+    };
     const list = compositionsFor(sb).filter((c) => !opts.only || opts.only.includes(c));
     for (const id of list) {
       const plan = planComposition(sb, id);
@@ -159,22 +183,25 @@ export async function renderStoryboard(raw: unknown, opts: RenderOptions = {}): 
       const run = (s: BrowserSession) => (id === 'image'
         ? renderStill({ session: s, server: srv, plan, payload, outFile, onProgress: progress })
         : renderVideo({ session: s, server: srv, ffmpeg, plan, payload, outFile, workers, onProgress: progress, ...(audioWav ? { audioWav } : {}) }));
-      let info;
-      try {
-        info = await run(session);
-      } catch (e) {
-        // No usable GPU: fall back to software WebGL once.
-        if (!session.software && /WebGL|context|GPU/i.test((e as Error).message)) {
-          warnings.push('Hardware WebGL failed; rendering with software WebGL (slower).');
-          await session.close();
-          session = undefined;
-          session = await openBrowser(chrome, true, workers);
-          info = await run(session);
-        } else throw e;
-      }
+      const info = await withGpuFallback(run);
       info.notes.forEach((n) => notes.add(n));
       gpu ??= info.gpu;
       files.push({ path: outFile, kind: id, width: plan.framing.width, height: plan.framing.height, ...(id === 'image' ? {} : { seconds: plan.duration }) });
+    }
+
+    if (sb.outputs.carousel && (!opts.only || opts.only.includes('carousel'))) {
+      // Cover: the 3D still in its carousel variant (no feature chips, room for the footer).
+      const plan = planComposition(sb, 'image');
+      const cover = await withGpuFallback((s) => stillPng({ session: s, server: srv, plan, payload: { ...payloadBase, composition: 'image', variant: 'cover' } }));
+      cover.info.notes.forEach((n) => notes.add(n));
+      gpu ??= cover.info.gpu;
+      const c = await renderCarousel({
+        session: session!, server: srv, outputDir, payload: payloadBase, cover: cover.png,
+        onProgress: (d, t) => log(`carousel: ${Math.round((d / t) * 100)}%`),
+      });
+      warnings.push(...c.warnings);
+      for (const f of c.slides) files.push({ path: f, kind: 'carousel-slide', width: CAROUSEL_SIZE.width, height: CAROUSEL_SIZE.height });
+      files.push({ path: c.pdf, kind: 'carousel-pdf', width: CAROUSEL_SIZE.width, height: CAROUSEL_SIZE.height, pages: c.slides.length });
     }
   } catch (e) {
     // Leave nothing half-made behind: remove the folder this call created (save_captions would accept it).

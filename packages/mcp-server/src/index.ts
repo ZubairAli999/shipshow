@@ -82,7 +82,7 @@ export function createServer(): McpServer {
 
   server.registerTool('render', {
     title: 'Render the videos and image',
-    description: 'Render a valid storyboard on this computer: post video, 1–2 reels and the image, into a new folder <project>/shipshow-output/<name>-<date>[-vN]/ (image-only input: ~/ShipShow/). Takes about 1–3 minutes. Returns the output folder and files.',
+    description: 'Render a valid storyboard on this computer: post video, 1–2 reels, the image and (with outputs.carousel) the LinkedIn carousel (carousel-linkedin.pdf + carousel/slide-NN.png), into a new folder <project>/shipshow-output/<name>-<date>[-vN]/ (image-only input: ~/ShipShow/). Takes about 1–3 minutes. Returns the output folder and files.',
     inputSchema: { storyboard },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   }, async (args, extra) => {
