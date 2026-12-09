@@ -26,7 +26,7 @@ export function createServer(): McpServer {
 
   server.registerTool('scan_project', {
     title: 'Scan a project safely',
-    description: 'Collect safe signals from a project folder and/or an image: folder tree, manifests (package.json summary etc.), README with line numbers, README code blocks, docs headings, candidate screenshots and logos with sizes, brand colours with their source lines, licence and git facts. Secret files (.env, keys, credentials…) are never opened. Read-only.',
+    description: 'Collect safe signals from a project folder and/or an image: folder tree, manifests (package.json summary etc.), README with line numbers, README code blocks, docs headings, candidate screenshots and logos with sizes, brand colours with their source lines, licence, git facts, and release facts for a "what\'s new" video (newest changelog section with line numbers, latest/previous tag, commit subjects with short hashes). Secret files (.env, keys, credentials…) are never opened. Read-only.',
     inputSchema: {
       path: z.string().optional().describe('Project folder (absolute or relative to the working directory).'),
       image: z.string().optional().describe('An input image. With only an image, nothing else in its folder is read.'),

@@ -18,7 +18,7 @@
   .glow { position: absolute; border-radius: 50%; z-index: 0; }
   .overlay { position: absolute; inset: 0; z-index: 2; }
   .overlay > * { position: absolute; box-sizing: border-box; }
-  .hook { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 20px; z-index: 3; }
+  .hook { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; text-align: center; padding: 0 20px; z-index: 3; }
   .hook-text { font-weight: 800; line-height: 1.08; letter-spacing: -0.02em; text-shadow: 0 6px 40px rgba(0,0,0,0.35); }
   .title { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
   .name { font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; text-shadow: 0 4px 30px rgba(0,0,0,0.35); }
@@ -34,6 +34,12 @@
   .cta-logo { border-radius: 22px; background: #FFFFFF; padding: 10px; box-sizing: border-box; box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
   .cta-button { padding: 26px 56px; border-radius: 999px; background: var(--accent); color: var(--accent-text); font-weight: 800; box-shadow: 0 18px 50px rgba(0,0,0,0.35); }
   .cta-url { font-weight: 500; color: var(--muted); }
+  /* Release ("what's new"): solid card and accent colours, so text contrast holds over any scene. */
+  .rel-badge { display: inline-flex; align-items: center; gap: 0.55em; padding: 0.22em 0.22em 0.22em 0.85em; border-radius: 999px; background: var(--card); color: var(--card-text); font-weight: 800; line-height: 1.2; white-space: nowrap; box-shadow: 0 10px 34px rgba(0,0,0,0.3); }
+  .rel-label { font-size: 0.78em; letter-spacing: 0.08em; text-transform: uppercase; }
+  .rel-version { padding: 0.1em 0.6em; border-radius: 999px; background: var(--accent); color: var(--accent-text); box-shadow: inset 0 0 0 2px rgba(11,15,20,0.12); }
+  .rel-heading { display: flex; align-items: center; justify-content: center; }
+  .rel-heading-pill { padding: 0.32em 0.95em; border-radius: 999px; background: var(--accent); color: var(--accent-text); font-weight: 800; line-height: 1.25; white-space: nowrap; box-shadow: 0 12px 36px rgba(0,0,0,0.3); }
   .chips { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 14px; }
   .chip { display: flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 999px; background: rgba(0,0,0,0.32); border: 2px solid rgba(255,255,255,0.25); font-weight: 600; font-size: 26px; color: #FFFFFF; white-space: nowrap; }
   .chip-icon { display: inline-flex; width: 30px; height: 30px; color: var(--accent); }

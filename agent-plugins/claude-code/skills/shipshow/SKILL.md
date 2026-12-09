@@ -27,7 +27,7 @@ You decide **what** to show (labels, scene, texts, screenshots). The renderer de
 ## Steps
 
 ### 1. Scan
-Call `scan_project` with `path` (and/or `image`). It returns the tree, manifests, README (with line numbers), README code blocks, docs headings, candidate images with sizes, colours with their source lines, licence and git facts. Secret files are never opened (`deniedCount` tells you how many were skipped).
+Call `scan_project` with `path` (and/or `image`). It returns the tree, manifests, README (with line numbers), README code blocks, docs headings, candidate images with sizes, colours with their source lines, licence, git facts and release facts (newest changelog section, tags, recent commits). Secret files are never opened (`deniedCount` tells you how many were skipped).
 
 ### 2. Understand
 - Call `list_scenes` once to get the project types, scenes, labels, icons and length limits.
@@ -52,6 +52,15 @@ If the project has a web UI (web app, website, dashboard, admin panel, e-commerc
 6. If the result lists `blockedHosts` and pages look broken (missing styles or fonts), ask the user whether ShipShow may load files from those sites, and only then capture again with `allowExternal: true`.
 
 Use captured files like any screenshot: `"screenshots": [{ "path": "shipshow-output/screenshots/desktop-home.png" }]`. A caption's source can be the screenshot file itself.
+
+### 2c. What's new video (update / release)
+When the user asks for an update or release video ("what's new", "changelog", "new version", "release post"), use `release` from `scan_project`: `release.changelog` (the newest changelog section, with line numbers) and `release.git` (latest and previous tag, commit subjects with short hashes).
+- Add `"release": { "version": "1.2.0" }` (optionally `previous`, `date` as `YYYY-MM-DD`). Source `release.version` to the changelog heading (`CHANGELOG.md#L5`) or `git:tag`. The renderer shows a "What's new v1.2.0" badge and "New in v1.2.0" above the feature cards.
+- `labels.purpose` must be `update`.
+- `content.features`: pick 2–5 changes a user would notice (new features and visible fixes, not refactors, CI or dependency bumps). Rewrite each in ≤ 40 chars without adding anything; source each to its changelog line (`CHANGELOG.md#L14`) or commit (`git:commit:<sha>` from `release.git.commits`).
+- If the changelog's newest section is `unreleased`, ask whether to use it (and which version name) or the last released one.
+- No changelog and no tags: say so, and ask the user what changed. Their words go in `userProvided` (field paths such as `content.features[0]`, `release.version`).
+- Captions follow the "What's new in v1.2.0" style.
 
 ### 3. Ask, only if needed
 At most one or two short questions, and only when: the type is unclear and the top guesses lead to different scenes, it's a monorepo with several products, the purpose can't be guessed, or the CTA needs a link and there is none.
@@ -122,6 +131,7 @@ Text the user writes themselves needs no file source: add its field path to `use
     "links": { "primary": "https://pillpal.app", "repo": "https://github.com/…" }  // optional
   },
   "labels": { "type": "12", "purpose": "launch", "industry": "health", "audience": "customers" },
+  // "release": { "version": "1.2.0", "previous": "1.1.0", "date": "2024-05-01" },  // optional: what's new video (purpose "update")
   "scene": "S2",
   "content": {
     "features": [{ "text": "Smart reminders", "icon": "bell", "screenshot": 0 }],  // 2–5, ≤ 40 chars; icon from list_scenes
@@ -145,6 +155,6 @@ Text the user writes themselves needs no file source: add its field path to `use
 }
 ```
 
-**Sources** are needed for: `project.name`, `project.pitch`, `project.hook`, each screenshot caption `project.screenshots[i].caption`, `project.links.primary`/`repo`, each `content.features[i]`, `content.techStack`, `content.code`, `content.flow`, each `content.numbers[i]`, `content.chat`, `cta.text` (unless it's one of the purpose's preset CTAs from `list_scenes`) and `cta.url` (unless it's one of the links). A source is a file path relative to root, optionally with `#L12` or `#key` (`README.md#L12`, `package.json#description`), It must point to a file, not a folder. Other sources: `image` (read from the input image; only when `input.kind` is `image` or `both`), or `git:<fact>` with fact one of `remote`, `branch`, `tag`, `tags`, `firstCommit`, `lastCommit`, `commitCount` (only when `scan_project` returned git facts). Text the user wrote or chose has no source: put its field path in `userProvided` instead (`"user"` as a source is rejected).
+**Sources** are needed for: `project.name`, `project.pitch`, `project.hook`, each screenshot caption `project.screenshots[i].caption`, `project.links.primary`/`repo`, each `content.features[i]`, `content.techStack`, `content.code`, `content.flow`, each `content.numbers[i]`, `content.chat`, `release.version` (and `release.previous`/`release.date` if given), `cta.text` (unless it's one of the purpose's preset CTAs from `list_scenes`) and `cta.url` (unless it's one of the links). A source is a file path relative to root, optionally with `#L12` or `#key` (`README.md#L12`, `package.json#description`), It must point to a file, not a folder. Other sources: `image` (read from the input image; only when `input.kind` is `image` or `both`), or `git:<fact>` with fact one of `remote`, `branch`, `tag`, `tags`, `firstCommit`, `lastCommit`, `commitCount`, or `git:commit:<sha>` for one commit from `release.git.commits` (only when `scan_project` returned git facts). Text the user wrote or chose has no source: put its field path in `userProvided` instead (`"user"` as a source is rejected).
 
 Short rewording is fine (a README sentence shortened to fit 40 chars) as long as the meaning stays the same and the source points to it. Never add facts the source doesn't say.

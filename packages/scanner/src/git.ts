@@ -44,6 +44,12 @@ export function sanitizeRemote(url: string): string | undefined {
   }
 }
 
+/** True if `root` is the top of its own git repository (not a folder inside a larger one). */
+export function isRepoTop(root: string): boolean {
+  const top = git(root, ['rev-parse', '--show-toplevel']);
+  return !!top && samePath(top, root);
+}
+
 function samePath(a: string, b: string): boolean {
   const real = (p: string) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
   const ra = path.resolve(real(a));
@@ -78,4 +84,61 @@ export function gitFacts(root: string): GitFacts {
   if (last) facts.lastCommit = last;
   if (count && /^\d+$/.test(count)) facts.commitCount = Number(count);
   return facts;
+}
+
+export interface ReleaseCommit {
+  /** Short commit hash: cite it as `git:commit:<sha>`. */
+  sha: string;
+  /** Subject line, with secret-looking values redacted. */
+  subject: string;
+  /** Commit date, YYYY-MM-DD. */
+  date: string;
+}
+
+export interface GitRelease {
+  /** Newest tag reachable from HEAD (cite as `git:tag`). */
+  latestTag?: string;
+  latestTagDate?: string;
+  /** The tag before latestTag. */
+  previousTag?: string;
+  /** Commits made after latestTag (0 = HEAD is the tagged commit). */
+  commitsSinceLatestTag?: number;
+  /** Which commits are listed: "<previousTag>..<latestTag>", or "recent" with fewer than two tags. */
+  range: string;
+  /** Up to 20 commits, newest first, merges left out. */
+  commits: ReleaseCommit[];
+}
+
+export const MAX_RELEASE_ITEMS = 20;
+
+/**
+ * Tags and commit subjects for a "what's new" video. Call only when gitFacts(root).isRepo is true.
+ * `redact` removes secret-looking values from subjects (commit messages sometimes hold tokens).
+ */
+export function gitRelease(root: string, redact: (s: string) => string): GitRelease | undefined {
+  // `refs/tags/` keeps a tag name from ever being read as an option.
+  const tagRef = (t: string) => `refs/tags/${t}`;
+  const latest = git(root, ['describe', '--tags', '--abbrev=0', 'HEAD']) || undefined;
+  const previous = latest ? (git(root, ['describe', '--tags', '--abbrev=0', `${tagRef(latest)}^`]) || undefined) : undefined;
+  const range = latest && previous ? `${tagRef(previous)}..${tagRef(latest)}` : 'HEAD';
+  const log = git(root, ['log', '--no-merges', `--max-count=${MAX_RELEASE_ITEMS}`, '--format=%h%x1f%as%x1f%s', range, '--']);
+  if (log === null) return undefined; // no commits yet
+  const commits: ReleaseCommit[] = [];
+  for (const line of log.split('\n')) {
+    const [sha, date, subject] = line.split('\x1f');
+    if (!sha || !date || subject === undefined) continue;
+    const clean = redact(subject).trim();
+    if (!clean) continue;
+    commits.push({ sha, date, subject: clean.length > 200 ? `${clean.slice(0, 200)}…` : clean });
+  }
+  const out: GitRelease = { range: latest && previous ? `${previous}..${latest}` : 'recent', commits };
+  if (latest) {
+    out.latestTag = latest;
+    const date = git(root, ['log', '-1', '--format=%as', tagRef(latest), '--']);
+    if (date) out.latestTagDate = date;
+    const since = git(root, ['rev-list', '--count', `${tagRef(latest)}..HEAD`, '--']);
+    if (since && /^\d+$/.test(since)) out.commitsSinceLatestTag = Number(since);
+  }
+  if (previous) out.previousTag = previous;
+  return out;
 }

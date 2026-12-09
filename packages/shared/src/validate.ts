@@ -13,6 +13,11 @@ export interface FileChecker {
    * folder it returns ok with isFile false.
    */
   check(root: string, rel: string): { ok: true; abs: string; isFile: boolean } | { ok: false; reason: string };
+  /**
+   * Optional: check that commit `sha` (7–40 hex characters, already format-checked) exists in the git
+   * repository whose top is `root`. Without it, `git:commit:<sha>` sources are checked for format only.
+   */
+  gitCommit?(root: string, sha: string): { ok: true } | { ok: false; reason: string };
 }
 
 export interface ValidationResult {
@@ -24,6 +29,9 @@ export interface ValidationResult {
 
 /** `git:<fact>` sources: the git facts scan_project reports (docs/STORYBOARD.md §2). */
 export const GIT_SOURCES = ['remote', 'branch', 'tag', 'tags', 'firstCommit', 'lastCommit', 'commitCount'] as const;
+
+/** `git:commit:<sha>`: one commit (its subject), for the changes in a "what's new" video. */
+export const GIT_COMMIT_SOURCE = /^git:commit:([0-9a-fA-F]{7,40})$/;
 
 /** Absolute POSIX path, Windows drive path or UNC path. */
 const ABSOLUTE_PATH = /^(?:\/|[A-Za-z]:[\\/]|\\\\)/;
@@ -41,14 +49,20 @@ export function factFields(sb: Storyboard): string[] {
   if (sb.content.flow) f.push('content.flow');
   sb.content.numbers?.forEach((_, i) => f.push(`content.numbers[${i}]`));
   if (sb.content.chat) f.push('content.chat');
+  if (sb.release) {
+    f.push('release.version');
+    if (sb.release.previous) f.push('release.previous');
+    if (sb.release.date) f.push('release.date');
+  }
   if (!CTA_PRESETS.some((p) => p.toLowerCase() === sb.cta.text.toLowerCase())) f.push('cta.text');
   const links = [sb.project.links?.primary, sb.project.links?.repo];
   if (sb.cta.url && !links.includes(sb.cta.url)) f.push('cta.url');
   return f;
 }
 
-function isFileSource(source: string): boolean {
-  return source !== 'user' && source !== 'image' && !source.startsWith('git:');
+/** Sources checked against the project folder: files, and commits of its repository. */
+function needsRoot(source: string): boolean {
+  return (source !== 'user' && source !== 'image' && !source.startsWith('git:')) || GIT_COMMIT_SOURCE.test(source);
 }
 
 /** Check one source. Returns an error message, or null if the source is valid. */
@@ -61,11 +75,17 @@ function checkSource(sb: Storyboard, source: string, files: FileChecker): string
       ? null
       : '"image" is only a source when the input is an image (input.kind "image" or "both", with input.image)';
   }
+  if (source.startsWith('git:commit:')) {
+    const sha = GIT_COMMIT_SOURCE.exec(source)?.[1];
+    if (!sha) return `"${source}" is not a commit (use git:commit:<hash> with a 7–40 character hash from scan_project)`;
+    const r = files.gitCommit?.(sb.input.root, sha);
+    return !r || r.ok ? null : r.reason;
+  }
   if (source.startsWith('git:')) {
     const fact = source.slice('git:'.length);
     return (GIT_SOURCES as readonly string[]).includes(fact)
       ? null
-      : `"${source}" is not a git fact (use ${GIT_SOURCES.map((g) => `git:${g}`).join(', ')})`;
+      : `"${source}" is not a git fact (use ${GIT_SOURCES.map((g) => `git:${g}`).join(', ')}, or git:commit:<hash>)`;
   }
   const file = (source.split('#')[0] ?? '').trim();
   if (!file || /^(\.[\\/]?)+$/.test(file) || /[\\/]$/.test(file)) {
@@ -135,6 +155,11 @@ export function validateStoryboard(raw: unknown, files: FileChecker): Validation
     }
   });
 
+  // A "what's new" video is an update post.
+  if (sb.release && sb.labels.purpose !== 'update') {
+    errors.push(`labels.purpose: must be "update" when the storyboard has a release (got "${sb.labels.purpose}")`);
+  }
+
   // 4. Scene exists and fits the type; scene-specific input or its fallback.
   const type = typeById(sb.labels.type);
   if (type && sb.scene !== type.scene && !type.alsoFits.includes(sb.scene) && !sb.userProvided.includes('scene')) {
@@ -158,7 +183,7 @@ export function validateStoryboard(raw: unknown, files: FileChecker): Validation
     if (sb.userProvided.includes(field)) continue;
     const source = sb.sources[field];
     if (!source) { errors.push(`sources: "${field}" has no source. Add where it came from (e.g. "README.md#L12"), or add it to userProvided if the user wrote it`); continue; }
-    if (isFileSource(source) && !rootOk) continue; // the root error is already reported
+    if (needsRoot(source) && !rootOk) continue; // the root error is already reported
     const problem = checkSource(sb, source, files);
     if (problem) errors.push(`sources["${field}"]: ${problem}`);
   }

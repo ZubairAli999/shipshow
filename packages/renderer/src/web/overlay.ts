@@ -32,6 +32,20 @@ function shortUrl(url: string): string {
   return url.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/$/, '');
 }
 
+/** "1.2.0" → "v1.2.0"; other version texts ("v2", "2024.05") are shown as written. */
+export function versionLabel(version: string): string {
+  return /^\d/.test(version) ? `v${version}` : version;
+}
+
+/** The release badge: "WHAT'S NEW" and the version, on solid colours so contrast never depends on the scene. */
+function releaseBadge(parent: HTMLElement, version: string, size: number): HTMLElement {
+  const b = el('div', 'rel-badge', parent);
+  b.style.fontSize = `${size}px`;
+  el('span', 'rel-label', b).textContent = "What's new";
+  el('span', 'rel-version', b).textContent = versionLabel(version);
+  return b;
+}
+
 export class Overlay {
   private readonly root: HTMLElement;
   private readonly hook: HTMLElement;
@@ -44,6 +58,9 @@ export class Overlay {
   private readonly cta: HTMLElement;
   private readonly chips: HTMLElement;
   private readonly glows: HTMLElement[] = [];
+  /** Release only: the version badge in the title, and "New in vX" above the feature cards. */
+  private readonly relBadge: HTMLElement | undefined;
+  private readonly relHeading: HTMLElement | undefined;
 
   constructor(host: HTMLElement, private readonly sb: Storyboard, private readonly plan: CompositionPlan, theme: Theme, private readonly layout: Layout, logoUrl?: string) {
     const f = plan.framing;
@@ -68,12 +85,18 @@ export class Overlay {
 
     this.hook = el('div', 'hook', this.root);
     place(this.hook, layout.center);
+    const release = sb.release;
+    const relSize = Math.round(30 * big);
+    if (release) releaseBadge(this.hook, release.version, Math.round(40 * big));
     const hookText = el('div', 'hook-text', this.hook);
     hookText.textContent = sb.project.hook ?? sb.project.name;
     hookText.style.fontSize = `${this.fit(hookText.textContent, 800, layout.center.w - 40, 132 * big, 64, 3)}px`;
 
     this.title = el('div', 'title', this.root);
     place(this.title, layout.title);
+    // Badge height: the line plus the version pill's padding and the badge's own padding (page.html).
+    const badgeRoom = release ? relSize * 1.9 + 14 : 0;
+    if (release) this.relBadge = releaseBadge(this.title, release.version, relSize);
     this.name = el('div', 'name', this.title);
     this.name.textContent = sb.project.name;
     this.pitch = el('div', 'pitch', this.title);
@@ -82,7 +105,7 @@ export class Overlay {
     const onePitch = this.fit(sb.project.pitch, 500, layout.title.w, 50 * big, 34, 1);
     const pitchLines = this.fits(sb.project.pitch, 500, layout.title.w, onePitch, 1) ? 1 : 2;
     const pitchSize = pitchLines === 1 ? onePitch : this.fit(sb.project.pitch, 500, layout.title.w, 46 * big, 28, 2);
-    const nameRoom = (layout.title.h - pitchLines * pitchSize * 1.25 - 14) / 1.05;
+    const nameRoom = (layout.title.h - pitchLines * pitchSize * 1.25 - 14 - badgeRoom) / 1.05;
     this.name.style.fontSize = `${Math.min(this.fit(sb.project.name, 800, layout.title.w, 124 * big, 48, 1), nameRoom)}px`;
     this.pitch.style.fontSize = `${pitchSize}px`;
 
@@ -100,6 +123,17 @@ export class Overlay {
       tx.textContent = feat.text;
       tx.style.fontSize = `${this.fit(feat.text, 700, cr.w - cardH * 1.1, cardH * 0.34, cardH * 0.2, 2)}px`;
       this.cards.push(c);
+    }
+    if (release && f.kind !== 'image') {
+      // "New in v1.2.0" just above the cards (same rect in every beat, so it sits right on top of the card).
+      const size = Math.round(32 * big);
+      const h = Math.round(size * 1.95);
+      const cardTop = layout.cards.y + (layout.cards.h - cardH) / 2;
+      this.relHeading = el('div', 'rel-heading', this.root);
+      place(this.relHeading, { x: layout.cards.x, w: layout.cards.w, h, y: cardTop - h - Math.round(14 * big) });
+      const pill = el('span', 'rel-heading-pill', this.relHeading);
+      pill.style.fontSize = `${size}px`;
+      pill.textContent = `New in ${versionLabel(release.version)}`;
     }
 
     this.badges = el('div', 'badges', this.root);
@@ -221,15 +255,26 @@ export class Overlay {
     const pv = ramp(t, titleStart + 0.35, titleStart + 0.95, easeOut) * loopOut;
     this.pitch.style.opacity = String(pv);
     this.pitch.style.transform = `translateY(${(1 - pv) * 24}px)`;
+    if (this.relBadge) {
+      this.relBadge.style.opacity = String(tv);
+      this.relBadge.style.transform = `translateY(${(1 - tv) * 20}px)`;
+    }
     show(this.title, 1);
 
-    // Feature cards, one at a time.
+    // Feature cards, one at a time. "New in vX" stays while any card is shown.
+    let anyCard = 0;
     this.cards.forEach((c, i) => {
       const slot = p.features.find((s) => s.index === i);
       if (!slot) { show(c, 0); return; }
       const v = window01(t, slot.start, slot.end, 0.4, 0.3);
       show(c, v, (1 - v) * 50, 0.94 + 0.06 * v);
+      anyCard = Math.max(anyCard, v);
     });
+    if (this.relHeading) {
+      const first = p.features[0], last = p.features.at(-1);
+      const hv = first && last ? window01(t, first.start, last.end, 0.4, 0.3) : 0;
+      show(this.relHeading, Math.max(hv, anyCard) * loopOut, (1 - hv) * 30);
+    }
 
     // Tech badges pop in one after another.
     const tech = beat('tech');

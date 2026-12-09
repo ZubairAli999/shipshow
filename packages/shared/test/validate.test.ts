@@ -190,6 +190,68 @@ describe('validateStoryboard', () => {
     });
   });
 
+  describe('release ("what\'s new")', () => {
+    const release = (extra: Record<string, unknown> = {}) => {
+      const sb = cli() as ReturnType<typeof cli> & Record<string, unknown>;
+      sb.labels.purpose = 'update';
+      sb.release = { version: '1.2.0', ...extra };
+      sb.content.features = [{ text: 'Dark mode' }, { text: 'Export to CSV' }];
+      Object.assign(sb.sources, {
+        'release.version': 'CHANGELOG.md#L6', 'content.features[0]': 'CHANGELOG.md#L8', 'content.features[1]': 'git:commit:abc1234',
+      });
+      return sb;
+    };
+    const fc = files(['README.md', 'Cargo.toml', 'CHANGELOG.md']);
+
+    it('accepts a release with changelog and commit sources', () => {
+      const r = validateStoryboard(release(), fc);
+      expect(r.errors).toEqual([]);
+      expect(r.storyboard?.release).toEqual({ version: '1.2.0' });
+    });
+
+    it('requires purpose "update"', () => {
+      const sb = release();
+      sb.labels.purpose = 'launch';
+      expect(validateStoryboard(sb, fc).errors.join()).toMatch(/labels\.purpose: must be "update"/);
+    });
+
+    it('requires a source for the version, previous version and date', () => {
+      const sb = release({ previous: '1.1.0', date: '2024-05-01' });
+      delete (sb.sources as Record<string, string>)['release.version'];
+      const errors = validateStoryboard(sb, fc).errors.join('\n');
+      expect(errors).toMatch(/"release\.version" has no source/);
+      expect(errors).toMatch(/"release\.previous" has no source/);
+      expect(errors).toMatch(/"release\.date" has no source/);
+      Object.assign(sb.sources, { 'release.version': 'git:tag', 'release.previous': 'CHANGELOG.md#L13', 'release.date': 'CHANGELOG.md#L6' });
+      expect(validateStoryboard(sb, fc).errors).toEqual([]);
+    });
+
+    it('limits the version text and checks the date', () => {
+      expect(validateStoryboard(release({ version: 'x'.repeat(21) }), fc).errors.join()).toMatch(/release\.version/);
+      expect(validateStoryboard(release({ date: '2024-13-45' }), fc).errors.join()).toMatch(/release\.date/);
+      expect(validateStoryboard(release({ date: 'May 1' }), fc).errors.join()).toMatch(/release\.date/);
+    });
+
+    it.each(['git:commit:abc12', 'git:commit:xyz1234', 'git:commit:', `git:commit:${'a'.repeat(41)}`])('rejects a malformed commit source (%s)', (source) => {
+      const sb = release();
+      (sb.sources as Record<string, string>)['content.features[1]'] = source;
+      expect(validateStoryboard(sb, fc).errors.join()).toMatch(/content\.features\[1\].*not a commit/);
+    });
+
+    it('asks the checker whether the commit exists, when it can', () => {
+      const asked: string[] = [];
+      const withGit: FileChecker = {
+        ...fc,
+        gitCommit: (root, sha) => { asked.push(`${root} ${sha}`); return sha === 'abc1234' ? { ok: true } : { ok: false, reason: `git:commit:${sha} is not a commit in this repository` }; },
+      };
+      expect(validateStoryboard(release(), withGit).errors).toEqual([]);
+      const sb = release();
+      (sb.sources as Record<string, string>)['content.features[1]'] = 'git:commit:def5678';
+      expect(validateStoryboard(sb, withGit).errors.join()).toMatch(/def5678 is not a commit/);
+      expect(asked).toEqual(['/p abc1234', '/p def5678']);
+    });
+  });
+
   it('limits code snippets to 8 lines', () => {
     const sb = cli();
     sb.content.code.snippet = Array.from({ length: 9 }, (_, i) => `line ${i}`).join('\n');

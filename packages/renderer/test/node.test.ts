@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
@@ -6,7 +7,7 @@ import { PassThrough } from 'node:stream';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Storyboard } from '@shipshow/shared';
 import {
-  findChrome, findFfmpeg, makeDirInside, nextOutputDir, nodeFileChecker, outputBase, renderStoryboard, searchPath, slug, synthesize, toWav,
+  findChrome, findFfmpeg, gitCommitExists, makeDirInside, nextOutputDir, nodeFileChecker, outputBase, renderStoryboard, searchPath, slug, synthesize, toWav,
   validate, writeFileSafe,
 } from '../src/node/index.js';
 import { startServer } from '../src/node/server.js';
@@ -141,6 +142,55 @@ describe('validate (with real files)', () => {
   it('refuses a screenshot outside the project', () => {
     const r = validate(storyboard({ project: { name: 'Demo', pitch: 'A tiny demo app', screenshots: [{ path: '../x.png' }] } }));
     expect(r.ok).toBe(false);
+  });
+});
+
+function hasGit(): boolean {
+  try { execFileSync('git', ['--version'], { stdio: 'ignore' }); return true; } catch { return false; }
+}
+
+describe.skipIf(!hasGit())('release: git commit sources', () => {
+  let repo: string;
+  let sha: string;
+  beforeAll(() => {
+    repo = fs.mkdtempSync(path.join(os.tmpdir(), 'shipshow-gitcheck-'));
+    const git = (...a: string[]) => execFileSync('git', ['-C', repo, '-c', 'user.email=t@example.com', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...a], { encoding: 'utf8' }).trim();
+    git('init', '-q');
+    fs.writeFileSync(path.join(repo, 'README.md'), '# Demo\n\nA tiny demo app\n\n- Fast search\n- Dark mode\n');
+    fs.writeFileSync(path.join(repo, 'CHANGELOG.md'), '# Changelog\n\n## [1.2.0] - 2024-05-01\n- Dark mode\n');
+    git('add', '.');
+    git('commit', '-q', '-m', 'Add dark mode');
+    sha = git('rev-parse', '--short', 'HEAD');
+  });
+  afterAll(() => fs.rmSync(repo, { recursive: true, force: true }));
+
+  it('finds a real commit, and refuses a missing one, bad input and a folder inside a repository', () => {
+    expect(gitCommitExists(repo, sha)).toEqual({ ok: true });
+    expect(gitCommitExists(repo, 'deadbee')).toMatchObject({ ok: false, reason: expect.stringContaining('not a commit') });
+    expect(gitCommitExists(repo, '--help')).toMatchObject({ ok: false });
+    expect(gitCommitExists(repo, 'HEAD')).toMatchObject({ ok: false });
+    fs.mkdirSync(path.join(repo, 'sub'), { recursive: true });
+    expect(gitCommitExists(path.join(repo, 'sub'), sha)).toMatchObject({ ok: false, reason: expect.stringContaining('top of its own') });
+    expect(gitCommitExists(dir, sha)).toMatchObject({ ok: false });
+  });
+
+  it('validates a release storyboard against the repository', () => {
+    const sb = storyboard({
+      input: { root: repo, kind: 'project' },
+      project: { name: 'Demo', pitch: 'A tiny demo app' },
+      labels: { type: '1', purpose: 'update', industry: 'developer-tools', audience: 'developers' },
+      release: { version: '1.2.0', date: '2024-05-01' },
+      sources: {
+        ...storyboard().sources, 'release.version': 'CHANGELOG.md#L3', 'release.date': 'CHANGELOG.md#L3',
+        'content.features[1]': `git:commit:${sha}`,
+      },
+    });
+    const r = validate(sb);
+    expect(r.errors).toEqual([]);
+    // The page gets the validated storyboard: the release reaches the overlay.
+    expect(r.storyboard?.release).toEqual({ version: '1.2.0', date: '2024-05-01' });
+    const missing = validate({ ...sb, sources: { ...sb.sources, 'content.features[1]': 'git:commit:0000000' } });
+    expect(missing.errors.join()).toMatch(/0000000 is not a commit/);
   });
 });
 
@@ -322,5 +372,19 @@ describe.skipIf(!findChrome() || !findFfmpeg())('render (integration)', () => {
     expect(buf.readUInt32BE(16)).toBe(1080);
     expect(buf.readUInt32BE(20)).toBe(1350);
     expect(fs.existsSync(path.join(out, 'storyboard.json'))).toBe(true);
+  }, 120000);
+
+  it('renders a release image and keeps the release in the saved storyboard', async () => {
+    fs.writeFileSync(path.join(dir, 'CHANGELOG.md'), '# Changelog\n\n## [1.2.0] - 2024-05-01\n- Fast search\n- Dark mode\n');
+    const out = path.join(dir, 'render-release');
+    const sb = storyboard({
+      labels: { type: '1', purpose: 'update', industry: 'developer-tools', audience: 'developers' },
+      release: { version: '1.2.0' },
+      sources: { ...storyboard().sources, 'release.version': 'CHANGELOG.md#L3' },
+    });
+    const r = await renderStoryboard(sb, { outputDir: out, only: ['image'] });
+    expect(r.files.find((f) => f.kind === 'image')).toBeDefined();
+    const saved = JSON.parse(fs.readFileSync(path.join(out, 'storyboard.json'), 'utf8')) as Storyboard;
+    expect(saved.release).toEqual({ version: '1.2.0' });
   }, 120000);
 });

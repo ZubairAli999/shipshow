@@ -11,7 +11,7 @@ export const LIMITS = {
   featuresMin: 2, featuresMax: 5, feature: 40, techStack: 8, techItem: 20,
   codeLines: 8, codeLineChars: 52, flowMin: 2, flowMax: 5, flowStep: 24,
   numbers: 4, numberLabel: 20, numberValue: 12, chatMin: 2, chatMax: 6, chatText: 90,
-  ctaText: 30,
+  ctaText: 30, releaseVersion: 20,
 } as const;
 
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -42,6 +42,14 @@ export const storyboardSchema = z.strictObject({
     industry: z.enum(INDUSTRIES),
     audience: z.enum(AUDIENCES),
   }),
+  /** A "what's new" video: the version is shown as a badge, and the features are the changes in it. */
+  release: z.strictObject({
+    version: text(LIMITS.releaseVersion),
+    previous: text(LIMITS.releaseVersion).optional(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'must be a date like 2024-05-01')
+      .refine((d) => !Number.isNaN(Date.parse(`${d}T00:00:00Z`)) && new Date(`${d}T00:00:00Z`).toISOString().startsWith(d), 'not a real date')
+      .optional(),
+  }).optional(),
   scene: z.enum(SCENE_CODES),
   content: z.strictObject({
     features: z.array(z.strictObject({

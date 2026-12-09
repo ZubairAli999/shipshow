@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { IMAGE_EXTENSIONS } from '@shipshow/shared';
 import { createDenyList, isSkippedDir } from './denylist.js';
-import { gitFacts, sanitizeRemote, type GitFacts } from './git.js';
+import { readChangelog, type ChangelogRelease } from './changelog.js';
+import { gitFacts, gitRelease, sanitizeRemote, type GitFacts, type GitRelease } from './git.js';
 import { imageSize } from './images.js';
 import { redactSecrets, redactValue } from './redact.js';
 import { createSafeFs, escapesRoot, toPosix, type SafeFs } from './safe-fs.js';
@@ -42,6 +43,8 @@ export interface ScanResult {
   colors: { value: string; name: string; source: string }[];
   license: { path: string; name?: string } | null;
   git: GitFacts;
+  /** Facts for a "what's new" (update/release) video: tags and commits, and the newest changelog section. */
+  release: { git?: GitRelease; changelog?: ChangelogRelease };
   /** How many entries were left out because they are on the privacy deny list. Names are not reported. */
   deniedCount: number;
   notes: string[];
@@ -219,7 +222,7 @@ function emptyResult(root: string, kind: ScanResult['kind']): ScanResult {
   return {
     root, kind, folderName: path.basename(root), tree: [], treeTruncated: false, extensions: {}, manifests: [],
     readme: null, readmeCodeBlocks: [], docs: [], images: [], colors: [], license: null,
-    git: { isRepo: false, tags: [] }, deniedCount: 0, notes: [],
+    git: { isRepo: false, tags: [] }, release: {}, deniedCount: 0, notes: [],
   };
 }
 
@@ -338,7 +341,15 @@ export function scanProject(projectPath: string | undefined, opts: ScanOptions =
   }
 
   result.colors = findColors(sfs, files);
+  // Changelog: a root file only. Denied names never reach `files`, and readText checks the deny list again.
+  const changelog = readChangelog(sfs, files.filter((f) => f.depth === 1).map((f) => f.rel), redactSecrets);
+  if (changelog) result.release.changelog = changelog;
+
   result.git = gitFacts(root);
+  if (result.git.isRepo) {
+    const rel = gitRelease(root, redactSecrets);
+    if (rel) result.release.git = rel;
+  }
   if (result.git.parentRepo) {
     result.notes.push('This folder has no git repository of its own; it is inside a larger one. Git facts (remote, commits, tags) were left out because they describe the larger repository: don\'t use git: sources.');
   }
