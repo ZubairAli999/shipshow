@@ -1,0 +1,12 @@
+{
+  "name": "shipshow",
+  "owner": { "name": "ShipShow" },
+  "metadata": { "description": "ShipShow plugins" },
+  "plugins": [
+    {
+      "name": "shipshow",
+      "source": "./agent-plugins/claude-code",
+      "description": "Turn a project folder or an image into 3D social media content, rendered locally."
+    }
+  ]
+}

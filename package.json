@@ -1,0 +1,24 @@
+{
+  "name": "shipshow",
+  "private": true,
+  "type": "module",
+  "description": "Turn a project folder or an image into 3D social media content, from your AI coding agent.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "build:web": "node scripts/build-web.mjs",
+    "build:plugin": "node scripts/build-plugin.mjs",
+    "build": "npm run build:web && npm run build:plugin",
+    "render": "node scripts/dev-render.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "shipshow",
+  "version": "0.1.0",
+  "description": "Turn a project folder or an image into 3D social media content: a post video, 1–2 reels, an image and captions. Renders locally; never uploads or posts.",
+  "author": { "name": "ShipShow" },
+  "homepage": "https://github.com/ZubairAli999/shipshow",
+  "repository": "https://github.com/ZubairAli999/shipshow",
+  "license": "MIT",
+  "keywords": ["social media", "video", "reels", "3d", "launch", "portfolio"],
+  "icon": "./.claude-plugin/icon.png",
+  "network": {
+    "hosts": [
+      "github.com",
+      "release-assets.githubusercontent.com",
+      "objects.githubusercontent.com",
+      "googlechromelabs.github.io",
+      "storage.googleapis.com"
+    ]
+  }
+}

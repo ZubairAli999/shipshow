@@ -1,0 +1,14 @@
+{
+  "name": "@shipshow/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@shipshow/renderer": "0.1.0",
+    "@shipshow/scanner": "0.1.0",
+    "@shipshow/shared": "0.1.0",
+    "zod": "4.6.7"
+  }
+}

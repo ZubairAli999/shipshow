@@ -1,0 +1,24 @@
+{
+  "name": "@shipshow/renderer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/node/index.ts"
+  },
+  "bin": {
+    "shipshow-render": "./src/node/cli.ts"
+  },
+  "dependencies": {
+    "@shipshow/shared": "0.1.0",
+    "@puppeteer/browsers": "3.3.1",
+    "puppeteer-core": "26.0.0",
+    "three": "0.187.0",
+    "@shipshow/scanner": "0.1.0"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "5.3.1",
+    "@fontsource/jetbrains-mono": "5.3.1",
+    "lucide-static": "1.89.0"
+  }
+}
