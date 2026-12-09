@@ -1,6 +1,16 @@
-# ShipShow
+<p align="center">
+  <img src="agent-plugins/claude-code/.claude-plugin/icon.png" alt="ShipShow logo" width="140">
+</p>
 
-Turn any project into 3D social media content, right from your AI coding agent.
+<h1 align="center">ShipShow</h1>
+
+<p align="center">Turn any project into 3D social media content, right from your AI coding agent.</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT licence"></a>
+  <img src="https://img.shields.io/badge/Claude%20Code-plugin-7c3aed.svg" alt="Claude Code plugin">
+  <img src="https://img.shields.io/badge/renders-100%25%20local-22c55e.svg" alt="Renders 100% local">
+</p>
 
 Give ShipShow a project folder or an image. Your agent (Claude Code, Codex or Cursor) works out what the project is and creates:
 
