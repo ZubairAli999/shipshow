@@ -102367,7 +102367,7 @@ function handleSaveCaptions(args) {
 }
 
 // packages/mcp-server/src/index.ts
-var VERSION2 = "0.1.0";
+var VERSION2 = "0.1.1";
 function toResult(items) {
   return {
     content: items.map((c) => c.kind === "image" ? { type: "image", data: c.data, mimeType: c.mimeType } : { type: "text", text: c.text }),

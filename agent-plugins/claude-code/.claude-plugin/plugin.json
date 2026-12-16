@@ -1,6 +1,6 @@
 {
   "name": "shipshow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Turn a project folder or an image into 3D social media content: a post video, 1–2 reels, an image and captions. Renders locally; never uploads or posts.",
   "author": { "name": "ShipShow" },
   "homepage": "https://github.com/ZubairAli999/shipshow",

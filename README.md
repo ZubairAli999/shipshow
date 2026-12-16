@@ -10,6 +10,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT licence"></a>
   <img src="https://img.shields.io/badge/Claude%20Code-plugin-7c3aed.svg" alt="Claude Code plugin">
   <img src="https://img.shields.io/badge/renders-100%25%20local-22c55e.svg" alt="Renders 100% local">
+  <a href="https://github.com/ZubairAli999/shipshow/actions/workflows/ci.yml"><img src="https://github.com/ZubairAli999/shipshow/actions/workflows/ci.yml/badge.svg" alt="CI: tests and a real render on Windows, macOS and Linux"></a>
 </p>
 
 Give ShipShow a project folder or an image. Your agent (Claude Code, Codex or Cursor) works out what the project is and creates:
@@ -25,9 +26,15 @@ Everything renders on your own computer. You post the files yourself.
 /shipshow:shipshow ./my-project
 ```
 
+<p align="center">
+  <img src="assets/demo/shipshow-post.gif" alt="ShipShow's post video about itself: a 3D plugin window with five feature cards, ending on a Star on GitHub button" width="400">
+</p>
+
+<p align="center"><em>The post video ShipShow rendered about itself, using only facts from this README.</em></p>
+
 ## Install
 
-Requirements: Node.js 20+. Chrome or Edge is used if installed. On the first render ShipShow asks before downloading anything it still needs (FFmpeg about 30 MB; Chrome headless shell about 100 MB only if there is no Chrome or Edge). Downloads go to `~/.shipshow`. That is the only time ShipShow uses the network.
+Requirements: Node.js 20+. Chrome or Edge is used if installed. On the first render ShipShow asks before downloading anything it still needs (FFmpeg about 30 MB; Chrome headless shell about 100 MB only if there is no Chrome or Edge). The optional voiceover downloads a speech model (about 118 MB) the first time you ask for it. Downloads go to `~/.shipshow`. These downloads are the only time ShipShow uses the network.
 
 **Claude Code**
 
