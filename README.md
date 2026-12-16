@@ -34,7 +34,7 @@ Everything renders on your own computer. You post the files yourself.
 
 ## Install
 
-Requirements: Node.js 20+. Chrome or Edge is used if installed. On the first render ShipShow asks before downloading anything it still needs (FFmpeg about 30 MB; Chrome headless shell about 100 MB only if there is no Chrome or Edge). The optional voiceover downloads a speech model (about 118 MB) the first time you ask for it. Downloads go to `~/.shipshow`. These downloads are the only time ShipShow uses the network.
+Requirements: Node.js 20+. Works on Windows, macOS and Linux (CI renders a real image and video on all three). Chrome or Edge is used if installed. On the first render ShipShow asks before downloading anything it still needs (FFmpeg about 30 MB; Chrome headless shell about 100 MB only if there is no Chrome or Edge). The optional voiceover downloads a speech model (about 118 MB) the first time you ask for it. Downloads go to `~/.shipshow`. These downloads are the only time ShipShow uses the network.
 
 **Claude Code**
 
